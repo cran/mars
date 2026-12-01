@@ -1,7 +1,21 @@
 bibentry(
   bibtype  = "Manual",
   title    = "{mars}: Meta-Analysis and Research Synthesis",
-  author   = "Brandon LeBeau, Ariel M. Aloe, Betsy Jane Becker, Seohee Park, Roberto C. Toro Rodriguez",
-  year     = 2025,
-  url = "https://lebebr01.github.io/mars/"
+  author   = c(
+    person("Brandon", "LeBeau"),
+    person(c("Ariel", "M."), "Aloe"),
+    person(c("Betsy", "Jane"), "Becker"),
+    person("Juyoung", "Jung"),
+    person("Seohee", "Park"),
+    person(c("Roberto", "C."), "Toro Rodriguez")
+  ),
+  year     = "2026",
+  note     = "R package version 0.6.0",
+  url      = "https://mars.brandonlebeau.org/",
+  textVersion = paste(
+    "LeBeau, B., Aloe, A. M., Becker, B. J., Jung, J., Park, S.,",
+    "and Toro Rodriguez, R. C. (2026). mars: Meta-Analysis and",
+    "Research Synthesis. R package version 0.5.3.",
+    "https://mars.brandonlebeau.org/"
+  )
 )

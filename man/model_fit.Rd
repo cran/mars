@@ -2,26 +2,71 @@
 % Please edit documentation in R/optimization.r
 \name{model_fit}
 \alias{model_fit}
-\title{Model fitting function}
+\title{Fit Path Models to a Correlation Matrix}
 \usage{
 model_fit(model_input, R, method_null = "sem", N)
 }
 \arguments{
 \item{model_input}{Model input as a character string. Multiple models need
-to be on their own line. See details for specification.}
+to be on their own line. Regression paths use \code{~}, latent measurement
+paths use \code{=~}, and residual variances or covariances use \code{~~}.}
 
-\item{R}{A correlation matrix, most likely this will be the average
-correlation matrix outputted from the metafor package.}
+\item{R}{A named correlation matrix, typically the pooled correlation matrix
+extracted from a fitted \code{\link{mars}} object.}
 
-\item{method_null}{Unsure}
+\item{method_null}{Null-model method for observed-variable path models.
+Currently \code{"sem"} uses an independence model with all off-diagonal
+correlations set to zero.}
 
-\item{N}{Sample size}
+\item{N}{Sample size greater than one, used for single-sample normal-theory
+statistics and conditional covariance. These statistics do not account
+for meta-analytic synthesis; use \code{path_model()} for pooled matrices.}
 }
 \value{
-A list of fit indices.
+A list containing path coefficients, chi-square fit statistics, CFI,
+TLI, RMSEA, SRMR, raw fit-index values, and flags indicating whether
+bounded display values were clipped.
 }
 \description{
-Model fitting function
+Fit Path Models to a Correlation Matrix
+}
+\details{
+\code{model_fit()} chooses between two fitting paths based on the syntax in
+\code{model_input}.
+Numerical asymmetry below a relative tolerance of 1e-6 is symmetrized;
+larger asymmetry and non-positive-definite input matrices are rejected.
+
+For observed-variable path models that use only \code{~}, coefficients are
+computed algebraically from the supplied correlation matrix. For each
+regression equation, standardized coefficients are
+\eqn{R_{xx}^{-1}R_{xy}}. The implied residual covariance matrix is assembled
+from the observed exogenous correlations and \eqn{1 - R^2} residual
+variances, and model fit is evaluated with the normal-theory
+discrepancy between the observed and implied correlation matrices. The
+SEM-style null model is an independence model with the diagonal of
+\code{R} retained.
+
+For latent-variable or covariance models using \code{=~} or \code{~~}, the
+function builds RAM-style directed-effect (\code{A}) and residual covariance
+(\code{S}) matrices and minimizes the normal-theory SEM discrepancy
+\deqn{
+F(\theta) = \log|\Sigma(\theta)| +
+  \mathrm{tr}\{R\Sigma(\theta)^{-1}\} - \log|R| - p,
+}
+where \eqn{\Sigma(\theta)} is the model-implied correlation matrix for the
+observed variables. Optimization is performed with
+\code{\link[stats]{optim}} using \code{method = "BFGS"}, up to 2000
+iterations, and a numerical Hessian is requested for downstream uncertainty
+calculations. Variance parameters are optimized on the log scale to keep
+them positive. Fixed parameters can be supplied as
+\code{value * variable}; otherwise the first loading for each unscaled latent
+factor is fixed to one for marker-variable identification.
+
+Chi-square statistics use \code{(N - 1) * F}. Incremental and residual fit
+indices are derived from the fitted and null discrepancies. CFI, TLI, and
+SRMR are bounded for display, with raw values returned in
+\code{fit_index_raw} and clipping indicators returned in
+\code{fit_index_flags}.
 }
 \examples{
 Br <-  matrix(c(1.00000000, -0.09773331, -0.1755029,  0.3186775,

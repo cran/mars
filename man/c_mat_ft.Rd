@@ -2,39 +2,31 @@
 % Please edit documentation in R/optimization.r
 \name{c_mat_ft}
 \alias{c_mat_ft}
-\title{c mat ft}
+\title{Build Implied Correlation Matrices for Observed Path Models}
 \usage{
 c_mat_ft(model_input, R)
 }
 \arguments{
 \item{model_input}{Model input as a character string. Multiple models need
-to be on their own line. Model syntax uses lavann like syntax, see details
-for more details about this syntax.}
+to be on their own line. Regression syntax uses a lavaan-like
+\code{outcome ~ predictor1 + predictor2} form.}
 
-\item{R}{A correlation matrix, most likely this will be the average
-correlation matrix outputted from the metafor package.}
+\item{R}{A named correlation matrix, typically the pooled correlation matrix
+extracted from a fitted \code{\link{mars}} object.}
 }
 \value{
-A list.
+A list containing the directed-effects matrix, residual covariance
+matrix, implied correlation matrix, multiple-\eqn{R^2} values, number of
+free parameters, and model degrees of freedom.
 }
 \description{
-c mat ft
+Deprecated. Use \code{\link[=model_fit]{model_fit()}} for a model fitted to a single correlation
+matrix or \code{\link[=path_model]{path_model()}} for a model fitted after meta-analytic synthesis.
 }
-\examples{
-Br <-  matrix(c(1.00000000, -0.09773331, -0.1755029,  0.3186775,
--0.09773331,  1.00000000,  0.5271873, -0.4175596,
--0.17550292,  0.5271872,  1.0000000, -0.4006848,
-0.31867753, -0.41755963, -0.4006848,  1.0000000),
-nrow = 4, byrow = TRUE)
-
-colnames(Br) <- c("Performance",  "Self_confidence",  "Cognitive", "Somatic" )
-
-rownames(Br) <- colnames(Br)
-
-## Proposed path model
-model <- "## Regression paths
-Performance ~  Self_confidence  + Cognitive  + Somatic
-Self_confidence ~ Cognitive + Somatic "
-
-c_mat_ft(model, Br)
+\details{
+This helper builds the RAM-style matrices used by observed-variable path
+models. Directed paths are stored in \code{A_mat}; residual variances and
+exogenous covariances are stored in \code{S_mat}; and the implied
+correlation matrix is computed as
+\eqn{(I - A)^{-1} S (I - A)^{-T}}.
 }

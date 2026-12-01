@@ -5,7 +5,7 @@ prep_data <- function(data, studyID, samp_size_name, variable_names = NULL) {
     data_matrix <- df_to_corr(data, variables = variable_names, ID = studyID)
   }
 
-  data_vector_list <- lapply(data_matrix,  corpcor::sm2vec)
+  data_vector_list <- lapply(data_matrix, matrix_to_lower_vector)
   data_vector <-   matrix(unlist(data_vector_list))
 
   study <- rep(data[[studyID]], each = length(data_vector_list[[1]]))
@@ -27,10 +27,13 @@ prep_data <- function(data, studyID, samp_size_name, variable_names = NULL) {
                        replicate(nrow(data),
                                  var_names, simplify = FALSE))
 
-  cbind(var_names,
+  out <- cbind(var_names,
                     data.frame(ri = data_vector,
                          outcome = outcome,
                          study = study,
                          N = N
   ))
+  extra <- setdiff(names(data),c(studyID,samp_size_name,variable_names,names(out)))
+  for(nm in extra) out[[nm]] <- rep(data[[nm]],each=length(data_vector_list[[1]]))
+  out
 }

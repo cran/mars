@@ -2,7 +2,7 @@
 % Please edit documentation in R/mars_main.r
 \name{mars}
 \alias{mars}
-\title{Master mars function}
+\title{Fit MARS Meta-Analytic Models}
 \usage{
 mars(
   data,
@@ -11,6 +11,7 @@ mars(
   sample_size,
   effectsize_type = NULL,
   formula = NULL,
+  scale_formula = NULL,
   variable_names = NULL,
   effectsize_name = NULL,
   estimation_method = "REML",
@@ -22,66 +23,373 @@ mars(
   missing = "remove",
   optim_method = "L-BFGS-B",
   robustID = NULL,
+  robust_args = list(),
   multivariate_covs = NULL,
-  tol = 1e-10,
+  lasso = FALSE,
+  lasso_args = list(),
+  tau2 = NULL,
+  tol = 1e+07,
+  control = list(maxit = 1000L),
+  vcov_method = c("gls", "observed"),
   ...
 )
 }
 \arguments{
-\item{data}{Data used for analysis}
+\item{data}{Data frame containing the effect sizes, sampling variances or
+inputs needed to construct sampling covariance matrices, study identifiers,
+and any moderators.}
 
-\item{studyID}{Character string representing the study ID}
+\item{studyID}{Character string naming the study-level cluster column.}
 
-\item{effectID}{Character string representing the effect size ID}
+\item{effectID}{Character string naming an effect-size or outcome identifier
+column for dependent-effect workflows. Use \code{NULL} for one effect size
+per study or when the structure does not require a separate effect ID.}
 
-\item{sample_size}{Character string representing the sample size of the studies.}
+\item{sample_size}{Character string naming the study sample-size column. This
+is required for correlation and some standardized-mean-difference
+covariance estimators and can be \code{NULL} for formula-based univariate
+or multilevel models with an observed \code{variance} column.}
 
-\item{effectsize_type}{Type of effect size being analyzed}
+\item{effectsize_type}{Optional effect-size family for non-formula workflows.
+Use \code{"cor"} for correlation synthesis. Other values, such as
+\code{"smd"}, \code{"md"}, \code{"rom"}, \code{"rate"}, or
+\code{"reliability"}, use \code{effectsize_name} with the selected
+\code{varcov_type}. Leave \code{NULL} for formula-based univariate or
+multilevel models.}
 
-\item{formula}{The formula used for specifying the fixed and random structure.
-Used for univariate and multilevel structures.}
+\item{formula}{Model formula used for univariate and multilevel models. The
+left-hand side is the effect-size column. Fixed-effect moderators appear on
+the right-hand side. Multilevel models can add random effects with
+lme4-style syntax such as \code{effect ~ 1 + x + (1 | district/study)}.}
 
-\item{variable_names}{Vector of character strings representing the attributes with
-correlations. The attributes that are correlated should be separated by an
-underscore.}
+\item{scale_formula}{Optional one-sided formula for modeling the
+log-heterogeneity in location-scale models. Currently supported for
+\code{structure = "univariate"} and \code{structure = "multilevel"}.
+Univariate scale models require one observation per study. Their fitted
+variances are aligned to observations when constructing covariance.
+For multilevel models, this can be either a single one-sided formula
+applied to every random-effect component or a list of one-sided formulas
+aligned to the random-effect components. Multilevel scale predictors must
+be invariant within the top-level \code{studyID} cluster.}
+
+\item{variable_names}{Vector of character strings naming effect-size columns
+for multivariate/correlation workflows. For correlations, names should
+identify the variable pair separated by an underscore, for example
+\code{"Cognitive_Performance"}.}
 
 \item{effectsize_name}{Character string representing the name of the effect size
 column in the data.}
 
-\item{estimation_method}{Type of estimation used, either "REML" or "MLE", REML is the default}
+\item{estimation_method}{Estimation method. Use \code{"REML"} for restricted
+maximum likelihood or \code{"MLE"} for maximum likelihood. REML is the
+default for ordinary model fitting. With lasso=TRUE, omitting this argument
+uses ML; an explicit value must be MLE.}
 
-\item{variance}{Character string representing the name of the variance of the effect size in the data.}
+\item{variance}{Character string naming the sampling-variance column for
+formula-based models.}
 
-\item{varcov_type}{Type of variance covariance matrix computed. Default is
-'cor_weighted' for correlations or 'smd_outcome' for standardized mean differences.}
+\item{varcov_type}{Type of within-study variance-covariance matrix to use or
+construct. Common values include \code{"univariate"} for one supplied
+variance per row, \code{"multilevel"} for formula-based dependent effects,
+\code{"weighted"} or \code{"cor_weighted"} for correlation synthesis, and
+\code{"smd_outcome"} for standardized mean differences. Additional
+metric-aware options include shared-control continuous outcomes
+(\code{"mean_diff"}, \code{"log_response_ratio"}), repeated-measures
+standardized change (\code{"standardized_mean_change"}), binary and rate
+outcomes (\code{"log_rr"}, \code{"log_or"}, \code{"log_rate_ratio"},
+\code{"rate_difference"}), survival summaries (\code{"log_hr"}),
+transformed proportions (\code{"logit_proportion"},
+\code{"arcsine_proportion"}, \code{"freeman_tukey_proportion"}),
+partial correlations (\code{"partial_cor"}, \code{"partial_fisher_z"}),
+reliability coefficients (\code{"reliability"}, \code{"log_reliability"}),
+and Fisher-z correlation-matrix options
+(\code{"fisher_z_simple"}, \code{"fisher_z_weighted"},
+\code{"fisher_z_average"}). See the
+\code{Within-Study-VarCov-Metrics} vignette for metric-specific options.}
 
-\item{weights}{User specified matrix of weights for analysis.}
+\item{weights}{Optional positive-definite inverse sampling covariance matrix,
+aligned with original input rows. It replaces within-study sampling covariance;
+fitted heterogeneity is added separately. Matrices coupling study blocks and
+supplied weights for expanded correlation inputs are unsupported.
+When supplied, these weights override the internally constructed
+within-study covariance for the corresponding analysis path.}
 
-\item{structure}{Between studies covariance structure, default is "UN" or unstructured. See details for more specifics.}
+\item{structure}{Between-study heterogeneity structure. Use
+\code{"univariate"} for single-effect models, \code{"multilevel"} for
+random-effect formulas, \code{"UN"} for an unstructured multivariate
+covariance, \code{"DIAG1"} for outcome-specific diagonal heterogeneity, or
+\code{"DIAG2"} for a common diagonal heterogeneity component.}
 
-\item{intercept}{Whether a model intercept should be specified, default is FALSE
-meaning no intercept. See details for more information.}
+\item{intercept}{Logical; controls whether the multivariate design matrix
+includes an intercept. Formula-based univariate and multilevel models use
+the intercept implied by \code{formula}.}
 
-\item{missing}{Whether missing data should be removed, or kept. Default is
-removing.}
+\item{missing}{Missing-data handling mode. Use \code{"remove"} to drop
+incomplete rows, \code{"keep"} to keep rows as-is, or \code{"em"} to
+complete continuous missing moderators after multivariate-normal EM fitting.
+Repeated studies require study-level invariant moderators. Categorical
+missingness, unidentified models and nonconvergence are rejected. Other
+incomplete rows are dropped afterward. A warning identifies single-completion
+inference: standard errors do not propagate imputation uncertainty.
+Shared preparation completes source variables before constructing transformed
+or interaction columns. \code{missing_data$em} retains original/completed
+predictors and their missingness mask in original input row order.
+Outcome identifiers are excluded from the completion predictors.}
 
 \item{optim_method}{Optimization method that is passed to the optim function.
 Default is 'L-BFGS-B'.}
 
-\item{robustID}{A character vector specifying the cluster group to use for computing the robust standard errors.}
+\item{robustID}{Optional character string naming a cluster variable for
+cluster-robust standard errors when supported by the fitted workflow.}
 
-\item{multivariate_covs}{A one-sided formula to specify the covariates used in a multivariate analysis.}
+\item{robust_args}{Named list controlling robust covariance and small-sample
+inference. Defaults to CR2 covariance with Satterthwaite coefficient tests.}
 
-\item{tol}{Tolerance of the optimization, default is 1E-10.}
+\item{multivariate_covs}{Optional one-sided formula specifying moderators for
+multivariate/correlation workflows, for example \code{~ publication_year +
+setting}.}
 
-\item{...}{Not currently used.}
+\item{lasso}{Logical. TRUE delegates to \code{\link[=mars_lasso]{mars_lasso()}} and returns one
+mars_lasso object with selected point estimates, paths and CV diagnostics.
+It does not also fit an ordinary model. Both interfaces use the same
+unpenalized baselines, sampling covariance, preprocessing and penalty scale.}
+
+\item{lasso_args}{Named list of tuning arguments accepted by \code{\link[=mars_lasso]{mars_lasso()}},
+such as lambda_grid, folds, selection, lambda, penalty_factor, standardize,
+heterogeneity, prediction_scale, outcome_specific, seed, maxit and tol.
+An empty list uses that function's defaults, including selection='1se'.
+K is an alias for folds; supplying both is an error. All fold diagnostics
+are retained. all_lasso_metrics=FALSE and lambda_tolerance=0 are accepted
+as inert controls; other values are rejected. No smaller-lambda tolerance
+rule is applied: selection='min' resolves exact ties toward larger lambda.}
+
+\item{tau2}{Optional user-supplied between-study variance or covariance.
+If \code{NULL}, heterogeneity is estimated. For univariate models, supply
+one non-negative value. For multilevel models, supply one non-negative
+value per random-effect component. For multivariate \code{DIAG2} models,
+supply one common value; for \code{DIAG1}, one value per outcome; and for
+\code{UN}, a positive semidefinite covariance matrix.}
+
+\item{tol}{Optimization tolerance forwarded to the L-BFGS-B \code{factr}
+control for ordinary fitting. With lasso=TRUE, an explicitly supplied tol
+is the numerical convergence tolerance in mars_lasso(); its default is
+1e-7. Supply it either here or in lasso_args, not both.}
+
+\item{control}{Named ordinary-optimizer controls. The default allows 1000
+iterations. For example, \code{list(maxit=2000)} increases that allowance.
+An explicit \code{control$factr} overrides \code{tol}. Nonconvergence emits a warning
+and is printed in summaries; downstream correlation synthesis rejects it.}
+
+\item{vcov_method}{Model-based coefficient covariance: \code{"gls"} (default)
+uses conditional GLS/expected information; \code{"observed"} uses the coefficient
+block of the inverse full observed ML information. Observed information
+requires a converged ML fit and a positive-definite full Hessian, and is
+withheld at heterogeneity boundaries. With supplied fixed \code{tau2}, both
+methods use the conditional coefficient covariance. This choice is retained
+for summaries, Wald intervals/tests and downstream correlation/CFA models.
+Cluster-robust covariance remains a separate inference choice.}
+
+\item{...}{Reserved for future extensions.}
 }
 \value{
-Returns a list of class mars; The returned object contains elements from the
-estimation.
+With lasso=TRUE, a \code{\link[=mars_lasso]{mars_lasso()}} object. Otherwise, a list with
+class \code{"mars"}. Common ordinary-model components include:
+\itemize{
+\item \code{data}: analysis data after the selected missing-data handling.
+\item \code{formula}, \code{study_id}, \code{outcome_name}, and
+\code{structure}: stored model specification.
+\item \code{beta_r} and \code{varcov_beta}: fixed-effect estimates and
+their estimated covariance matrix.
+\item \code{est_values}: estimated heterogeneity, covariance, or
+scale-location parameters.
+\item \code{fit_stats}: model-fit statistics such as deviance, AIC, BIC,
+and related criteria when available.
+\item \code{QE}: sampling-weighted common-effect homogeneity statistic.
+Multivariate fits additionally store \code{QE$components} (separate
+marginal outcome tests) and \code{QE$joint_contributions} (signed,
+additive outcome allocations of joint Q, with no separate tests).
+Marginal tests do not generally sum to joint Q for correlated outcomes.
+These data frames can be exported with \code{utils::write.csv()}.
+\item \code{residuals}, \code{fitted_values}, \code{relative_weights}, and
+heterogeneity summaries used by diagnostics and plotting helpers.
+}
+
+The exact component set varies by analysis path because univariate,
+multivariate and multilevel fits retain different intermediate
+matrices for downstream diagnostics and summaries.
 }
 \description{
-The primary function used for input and estimation. The function takes the
-data inputs and routes the estimation and structure type based on data structure.
-The function can handle univariate, multivariate, longitudinal, and multilevel meta-analytic models.
+Primary interface for fitting univariate, multivariate/correlation,
+standardized-mean-difference, and multilevel meta-analytic models. The
+function inspects the supplied modeling arguments and routes the data to the
+appropriate estimator.
+}
+\details{
+With lasso=TRUE, the fit is exactly the \code{\link[=mars_lasso]{mars_lasso()}} analysis for the same
+inputs and tuning controls. Formula inputs default to structure='univariate';
+specify 'multilevel' for a nested random-intercept formula. Effect-size inputs
+accept the omitted structure or an explicit
+'multivariate' or 'DIAG1', all using outcome-specific diagonal heterogeneity.
+Explicit UN and DIAG2 structures are unsupported for LASSO. Only cor and smd
+effect-size families are supported. Correlations use Fisher-z fitting by
+default, with matched transformed sampling covariance and response-scale
+predictions. Responses in formula fits are not automatically standardized;
+reported coefficients retain the supplied response and predictor units.
+See \code{\link[=mars_lasso]{mars_lasso()}} for the normalized penalized ML objective, grouped CV,
+convergence checks and selection interpretation.
+
+LASSO does not support scale_formula, weights, tau2, robustID, nonempty
+robust_args, intercept=TRUE or optimizers other than L-BFGS-B. These options
+are rejected rather than ignored. Use heterogeneity='none' in lasso_args to
+fix all heterogeneity components at zero. Its result supports summary(),
+coef(), predict() and plot() methods for mars_lasso; ordinary mars inference
+and diagnostics do not apply. An ordinary fit of selected terms requires a
+separate lasso=FALSE call and does not account for moderator selection.
+
+The main analysis paths are:
+\itemize{
+\item Formula-based univariate models: provide \code{formula},
+\code{variance}, \code{varcov_type = "univariate"}, and
+\code{structure = "univariate"}.
+\item Formula-based multilevel models: provide a random-effect
+\code{formula}, \code{variance}, \code{varcov_type = "multilevel"}, and
+\code{structure = "multilevel"}.
+\item Correlation synthesis: provide \code{effectsize_type = "cor"},
+\code{sample_size}, \code{variable_names}, and an appropriate correlation
+\code{varcov_type}.
+\item Non-correlation metric workflows: provide \code{effectsize_type},
+\code{effectsize_name}, and the columns required by the selected
+metric-specific \code{varcov_type}.
+}
+
+When multiple effect sizes are available within a study, \code{effectID},
+\code{variable_names}, random-effect terms, and the selected
+\code{varcov_type} determine how within-study dependence and between-study
+heterogeneity are represented. If a user-supplied \code{weights} matrix or
+\code{tau2} value is provided, \code{mars()} treats those as fixed inputs for
+the corresponding part of the model rather than estimating or constructing
+them internally.
+
+The core estimator treats the observed effect-size vector in study \eqn{i}
+as approximately multivariate normal,
+\deqn{
+y_i \sim N(X_i \beta, V_i),
+}
+where \eqn{X_i} is the fixed-effect design matrix and \eqn{V_i} is the
+model-implied marginal covariance matrix. The matrix \eqn{V_i} is the sum of
+the within-study sampling covariance matrix \eqn{S_i} and a between-study
+heterogeneity component. For univariate models this component is a scalar
+\eqn{\tau^2}; for multivariate models it is the selected covariance structure
+across outcomes; and for multilevel models it is assembled from random-effect
+design matrices as
+\deqn{
+V_i = S_i + \sum_j \tau_j^2 Z_{ij} Z_{ij}'.
+}
+Location-scale models replace constant heterogeneity components with
+log-linear variance models, so study-specific components are computed as
+\eqn{\tau_i^2 = \exp(W_i \gamma)}.
+
+For maximum likelihood (\code{estimation_method = "MLE"}), \code{mars()}
+minimizes the deviance-scale objective
+\deqn{
+\sum_i \left\{\log |V_i| +
+(y_i - X_i \beta)' V_i^{-1} (y_i - X_i \beta)\right\},
+}
+omitting constants that do not affect the optimizer. For restricted maximum
+likelihood (\code{estimation_method = "REML"}), the objective adds the usual
+fixed-effect adjustment
+\deqn{
+\log |X' V^{-1} X|,
+}
+where \eqn{X' V^{-1} X = \sum_i X_i' V_i^{-1} X_i}. This penalizes the
+likelihood for estimating the fixed effects and is the default estimator.
+
+Optimization is performed with \code{\link[stats]{optim}}. The default
+\code{optim_method = "L-BFGS-B"} is used because variance components and
+covariance-structure parameters require box constraints. Variance parameters
+are constrained to be positive with a lower bound of \code{1e-6}; correlation
+parameters in structured covariance models are bounded to their allowable
+ranges when the structure supplies such bounds. The objective is evaluated
+using Cholesky decompositions, so \eqn{\log |V_i|} is computed from the
+Cholesky diagonal and quadratic forms are computed by triangular solves
+rather than by explicitly inverting \eqn{V_i}. The main likelihood paths pass
+analytic gradients to \code{optim()}, and the fitted Hessian is retained for
+downstream uncertainty calculations when available. The \code{tol} argument
+is forwarded to the L-BFGS-B \code{factr} control; smaller values request
+tighter convergence.
+}
+\examples{
+\donttest{
+fit <- mars(
+  data = teacher_expectancy,
+  studyID = "study",
+  effectID = NULL,
+  sample_size = NULL,
+  formula = yi ~ 1,
+  variance = "vi",
+  varcov_type = "univariate",
+  structure = "univariate"
+)
+summary(fit)
+
+mv_fit <- mars(
+  data = becker09,
+  studyID = "ID",
+  effectID = "numID",
+  sample_size = "N",
+  effectsize_type = "cor",
+  varcov_type = "weighted",
+  variable_names = c(
+    "Cognitive_Performance",
+    "Somatic_Performance",
+    "Selfconfidence_Performance",
+    "Somatic_Cognitive",
+    "Selfconfidence_Cognitive",
+    "Selfconfidence_Somatic"
+  )
+)
+summary(mv_fit)
+
+ml_fit <- mars(
+  data = school,
+  formula = effect ~ 1 + (1 | district/study),
+  studyID = "district",
+  effectID = NULL,
+  sample_size = NULL,
+  variance = "var",
+  varcov_type = "multilevel",
+  structure = "multilevel",
+  estimation_method = "MLE"
+)
+summary(ml_fit)
+}
+
+}
+\references{
+Harville, D. A. (1977). Maximum likelihood approaches to variance
+component estimation and to related problems. \emph{Journal of the American
+Statistical Association}, 72(358), 320--338.
+\doi{10.1080/01621459.1977.10480998}.
+
+Patterson, H. D., and Thompson, R. (1971). Recovery of inter-block
+information when block sizes are unequal. \emph{Biometrika}, 58(3), 545--554.
+\doi{10.1093/biomet/58.3.545}.
+
+Viechtbauer, W. (2005). Bias and efficiency of meta-analytic variance
+estimators in the random-effects model. \emph{Journal of Educational and
+Behavioral Statistics}, 30(3), 261--293.
+\doi{10.3102/10769986030003261}.
+
+Dempster, A. P., Laird, N. M., and Rubin, D. B. (1977). Maximum likelihood
+from incomplete data via the EM algorithm. \emph{Journal of the Royal Statistical
+Society: Series B (Methodological)}, 39(1), 1--22.
+\doi{10.1111/j.2517-6161.1977.tb01600.x}.
+
+Sidik, K., and Jonkman, J. N. (2007). A comparison of heterogeneity variance
+estimators in combining results of studies. \emph{Statistics in Medicine},
+26(9), 1964--1981. \doi{10.1002/sim.2688}.
+}
+\seealso{
+\code{\link[=mars_lasso]{mars_lasso()}} for a dedicated penalized meta-regression interface
+with unpenalized baselines and grouped cross-validation.
 }

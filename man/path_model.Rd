@@ -9,31 +9,181 @@ path_model(
   model,
   num_obs = NULL,
   adjust_se = TRUE,
+  se_method = c("delta", "simulation", "bootstrap"),
+  vcov_source = c("model", "robust"),
+  se_draws = 1000,
+  se_seed = NULL,
   method_null = "sem",
+  synthesis_method = c("model", "average", "weighted"),
+  synthesis_transform = c("none", "fisher_z"),
+  missing_corr = c("available", "pairwise", "em"),
+  attenuation = c("none", "correct"),
+  reliability = NULL,
+  reliability_missing = c("error", "skip", "impute_mean", "assume_1"),
+  pd_adjust = c("none", "eigen_clip", "nearpd"),
+  pd_tol = 1e-08,
+  fit_method = c("auto", "wls", "descriptive"),
   ...
 )
 }
 \arguments{
-\item{mars_object}{The mars fitted object.}
+\item{mars_object}{The mars fitted object, or an object returned by
+\code{\link{mixed_corr_meta}}.}
 
-\item{model}{This is model syntax specified in the format by lavaan.}
+\item{model}{Model syntax in a lavaan-like format. Regression paths use
+\code{~}, latent measurement paths use \code{=~}, and residual variances or
+covariances use \code{~~}.}
 
-\item{num_obs}{Number of observations}
+\item{num_obs}{Optional size used only by internal descriptive calculations.
+It does not calibrate fit tests for synthesized correlations. WLS uses the
+supplied sampling covariance and does not use this argument.}
 
-\item{adjust_se}{Adjust the standard errors to reflect the ...}
+\item{adjust_se}{Logical; if \code{TRUE}, compute standard errors that
+reflect uncertainty in the synthesized correlation matrix when supported by
+\code{se_method}.}
 
-\item{method_null}{Unsure}
+\item{se_method}{\code{"delta"} uses expected WLS information for a WLS fit,
+or propagates the full correlation covariance through observed-variable
+descriptive regression coefficients. Descriptive latent delta SEs are
+withheld. \code{"simulation"} refits draws from the joint normal approximation
+to the pooled correlations; \code{"bootstrap"} refits named correlation draws
+or resamples independent studies/clusters and refits the original synthesis.
+Resampling requires at least 50 admissible fits and an 80 percent success
+rate. Failure counts and source-bootstrap diagnostics are returned.}
 
-\item{...}{Currently not used.}
+\item{vcov_source}{Source of pooled-correlation uncertainty. \code{"model"} uses
+the model-based covariance and \code{"robust"} uses the selected cluster-robust
+covariance stored in the MARS fit.}
+
+\item{se_draws}{Number of draws/resamples used when
+\code{se_method = "simulation"} or \code{"bootstrap"}.}
+
+\item{se_seed}{Optional random seed for \code{se_method}.}
+
+\item{method_null}{Null-model method for observed-variable path models.
+Currently \code{"sem"} uses the SEM-style independence model implemented
+by \code{\link{model_fit}}. Latent-variable models use their internal
+independence-model calculation and ignore this argument.}
+
+\item{synthesis_method}{Correlation synthesis method used to build the
+matrix supplied to latent/path modeling. One of \code{"model"} (default,
+use the fitted MARS coefficients), \code{"average"}, or \code{"weighted"}.}
+
+\item{synthesis_transform}{Optional transform applied for
+\code{"average"}/\code{"weighted"} pooling. One of \code{"none"} or
+\code{"fisher_z"}.}
+
+\item{missing_corr}{Missing-correlation handling for synthesized matrices.
+One of \code{"available"} (fallback to model-estimated pair), \code{"pairwise"}
+(pairwise pooling with simple fill for absent pairs), or \code{"em"}
+(iterative matrix completion, not likelihood-based EM).}
+
+\item{attenuation}{Attenuation-correction mode for synthesized correlations.
+One of \code{"none"} or \code{"correct"}.}
+
+\item{reliability}{Reliability input used when \code{attenuation = "correct"}.
+Accepts either a named numeric vector by variable or a data frame with
+variable/reliability columns (optionally with a study column).}
+
+\item{reliability_missing}{Strategy for missing reliability values.
+One of \code{"error"}, \code{"skip"}, \code{"impute_mean"},
+or \code{"assume_1"}.}
+
+\item{pd_adjust}{Positive-definite repair applied to the synthesized
+correlation matrix prior to model fitting. One of \code{"none"},
+\code{"eigen_clip"}, or \code{"nearpd"}.}
+
+\item{pd_tol}{Minimum eigenvalue tolerance used by
+\code{pd_adjust = "eigen_clip"}.}
+
+\item{fit_method}{\code{"auto"} selects \code{"wls"} when matched pooled-correlation
+sampling covariance is available, otherwise \code{"descriptive"}. Explicit WLS
+requires finite symmetric positive-definite sampling covariance. Singular
+weights cause an error; they are not silently regularized.}
+
+\item{...}{Reserved for future extensions.}
 }
 \value{
 List output with class path; The output is the parameter estimates
-from the fitted path model.
+from the fitted path model, joint directed-coefficient covariance, fitting
+method, uncertainty diagnostics and standardized factor details.
 }
 \description{
-This function fits the path model and returns adjusted standard errors.
+Fit path or latent-variable models to a synthesized correlation matrix and
+optionally propagate uncertainty from the meta-analytic synthesis into the
+path coefficients.
 }
 \details{
-The input is the coefficients and the variance covariance matrix returned
-from the \link{mars} function.
+The synthesized correlation vector is ordered by the column-major lower
+triangle. The model and its sampling covariance must describe the same
+estimator and variable pairs. Model pooling uses fitted means; average and
+sample-size-weighted pooling reconstruct correlations from study data.
+Alternative pooling, attenuation correction or positive-definite repair has
+no matched sampling covariance in this workflow, so auto fitting is descriptive
+and corresponding uncertainty is withheld. Repair magnitude and eigenvalues
+are recorded in \code{synthesis}.
+
+WLS minimizes
+\deqn{Q(\theta)=(\hat r-r(\theta))^T V_{\hat r}^{-1}(\hat r-r(\theta)).}
+RAM matrices define the model-implied covariance. Observed residual variances
+are computed to constrain all observed variances to one. Latent factors use
+a marker loading of one unless a nonzero loading or positive factor variance
+is fixed explicitly. Numeric fixed loadings and residual covariances are
+supported; fixed endogenous variances, mean structures and equality labels
+are not supported by this WLS interface. Variance bounds, covariance validity,
+optimization convergence and local Jacobian rank are checked.
+All specified paths are fit jointly; overidentified WLS coefficients need not
+equal coefficients from separate regressions on the pooled matrix.
+
+For \code{q} correlations and Jacobian rank \code{d}, the asymptotic global test is
+chi-square with \code{q-d} degrees of freedom, conditional on the estimated
+sampling covariance. A saturated model has zero degrees of freedom and no
+global p-value. CFI and TLI use an independence model with the same weights;
+raw and bounded indices are returned. RMSEA is unavailable because a single
+effective sample size is not specified for synthesized correlations. SRMR is
+descriptive. Small numbers of studies, estimated heterogeneity and estimated
+robust covariances limit the asymptotic calibration.
+
+WLS parameter covariance is the inverse expected information
+\eqn{(J^T V_{\hat r}^{-1}J)^{-1}}, without a residual-scale multiplier.
+This can differ from observed-Hessian standard errors. All directed paths
+retain their joint covariance in \code{computed_vcov}; \code{\link[=path_effects]{path_effects()}} uses it for
+direct and indirect effects across equations. CFA also reports raw and
+standardized loadings and marginal factor correlations. Fixed paths receive
+no coefficient p-values. Normal Wald inference is pointwise and unadjusted.
+
+Descriptive observed-variable models compute standardized regression
+coefficients from their correlation submatrices. Descriptive latent models
+minimize a normal-theory covariance discrepancy, with log-scale variances.
+Their chi-square, CFI, TLI and RMSEA are withheld for synthesized data even
+when \code{num_obs} is provided. Supplying a sample size does not replace the
+sampling covariance required for synthesis-aware inference.
+
+Simulation and bootstrap fits use the same fitting objective as the point
+estimate. Invalid correlations and inadmissible fits are counted, not silently
+repaired. The reported uncertainty conditions on accepted draws and on the
+chosen synthesis/model specification; inspect acceptance rates and perform
+sensitivity analyses when exclusions are substantial.
+}
+\examples{
+\donttest{
+fit <- mars(
+  data = becker09,
+  studyID = "ID",
+  effectID = "numID",
+  sample_size = "N",
+  effectsize_type = "cor",
+  varcov_type = "weighted",
+  variable_names = c(
+    "Cognitive_Performance",
+    "Somatic_Performance",
+    "Selfconfidence_Performance",
+    "Somatic_Cognitive",
+    "Selfconfidence_Cognitive",
+    "Selfconfidence_Somatic"
+  )
+)
+path_model(fit, "Performance ~ Cognitive + Somatic + Selfconfidence")
+}
+
 }

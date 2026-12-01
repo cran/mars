@@ -1,0 +1,20 @@
+test_that("direct network centering retains custom outcome and time fields", {
+  d<-expand.grid(study=1:16,domain=c("x","y"),visit=c("early","late"))
+  d$a<-"A";d$b<-"B";d$v<-.02+d$study/200
+  d$y<-.1+d$study/60+as.numeric(d$domain)/3+as.numeric(d$visit)/5+sin(seq_len(nrow(d)))/20
+  d$id<-as.character(seq_len(nrow(d)))
+  f<-network_meta_coherent(d,"study","a","b","y","v",outcome="domain",time="visit",
+    observation_id="id",treatment_effects="by_outcome_time",heterogeneity="none",assume_independent=TRUE)
+  z<-nma_funnel_data(f,center="direct")
+  groups<-interaction(d$domain,d$visit)
+  expected<-ave(seq_len(nrow(d)),groups,FUN=function(i)sum(d$y[i]/d$v[i])/sum(1/d$v[i]))
+  expect_equal(z$center,as.numeric(expected),tolerance=1e-9)
+  expect_equal(ncol(nma_bias_mean_design(f,f$fit$data,"direct")),4)
+  bias<-network_bias_test(f,center="direct")
+  expect_equal(nrow(bias$coefficients),5)
+  expect_true(all(is.finite(bias$coefficients$std_error)))
+  ix<-rev(seq_len(nrow(d)))
+  f$fit$data<-f$fit$data[ix,];f$fit$design_matrix<-f$fit$design_matrix[ix,]
+  f$fit$V<-f$fit$V[ix,ix]
+  expect_equal(nma_funnel_data(f,center="direct")$center,z$center[ix],tolerance=1e-9)
+})

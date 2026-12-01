@@ -7,30 +7,89 @@
 olkin_siotani(data, n, type = c("average", "weighted", "simple"))
 }
 \arguments{
-\item{data}{A correlation matrix or a list of correlation matrices.}
+\item{data}{A list of square, symmetric correlation matrices. Each matrix
+should contain the same variables in the same order. Missing correlations
+may be coded as \code{NA}.}
 
-\item{n}{Sample size}
+\item{n}{Numeric vector of study sample sizes, in the same order as \code{data}.}
 
-\item{type}{The type of Olkin and Siotani correction to make.}
+\item{type}{Character string specifying how the Olkin and Siotani numerator
+is computed before division by the study-specific sample sizes. See
+Details.}
 }
 \value{
-List of matrices, same length as the number of studies or number of correlation matrices.
+A list of variance-covariance matrices with the same length as
+\code{data}. Each matrix corresponds to one study and is scaled by the
+associated value in \code{n}.
 }
 \description{
-Computational function to compute the Olkin & Siotani (1976)
-variance-covariance matrix for correlation matrices. It allows the user to
-specify three different computations.
+Computes the Olkin & Siotani (1976) asymptotic variance-covariance matrix
+for the unique elements of one or more correlation matrices. The resulting
+matrices can be used as within-study sampling covariance matrices when
+synthesizing dependent correlations.
 }
 \details{
-The three possible computations that can be specified are:
-\itemize{
-\item average: Average all the correlations element-wise to pool into a single correlation matrix.
-The variance-covariance is computed from the averaged correlation matrix, then divided by study specific sample sizes.
-\item weighted: Same as the average process-wise, but uses a weighted average to pool into a single correlation matrix.
-\item simple: Computes the variance-covariance for each individual correlation matrix, then divide these by the study specific sample sizes.
+For a correlation matrix with \code{p} variables, each returned matrix has
+\code{p * (p - 1) / 2} rows and columns, corresponding to the vector of unique
+off-diagonal correlations ordered as the pairs returned by
+\code{utils::combn(p, 2)}: \verb{(1, 2)}, \verb{(1, 3)}, ..., \verb{(p - 1, p)}. The function
+returns one variance-covariance matrix per study.
+
+Let \code{R} be the correlation matrix used for the numerator, and let \code{r_ab}
+denote the correlation between variables \code{a} and \code{b}. For two correlations
+indexed by variable pairs \verb{(s, t)} and \verb{(u, v)}, the Olkin-Siotani numerator
+element is
+
+\deqn{
+A_{st,uv} =
+\frac{1}{2} r_{st} r_{uv}
+\left(r_{su}^2 + r_{sv}^2 + r_{tu}^2 + r_{tv}^2\right)
++ r_{su} r_{tv} + r_{sv} r_{tu}
+- r_{st} r_{su} r_{sv}
+- r_{ts} r_{tu} r_{tv}
+- r_{us} r_{ut} r_{uv}
+- r_{vs} r_{vt} r_{vu}.
 }
+
+For study \code{i}, the returned sampling variance-covariance matrix is
+\eqn{A_i/n_i}, where \eqn{A_i} is either study-specific or computed from a pooled
+correlation matrix depending on \code{type}.
+
+The \code{type} argument controls how the correlation matrix used in the
+Olkin-Siotani numerator is obtained:
+\itemize{
+\item \code{average}: Averages the
+correlation matrices element-wise using all available data, computes a single Olkin-Siotani
+numerator from that average matrix, and divides copies of that numerator by
+each study's sample size.
+\item \code{weighted}: Forms a sample-size-weighted average correlation matrix. For
+each correlation, studies with \code{NA} do not contribute to the weighted
+denominator. A single Olkin-Siotani numerator is computed from the weighted
+average matrix and divided by each study's sample size.
+\item \code{simple}: Computes the Olkin-Siotani numerator separately for each study's
+correlation matrix after replacing missing correlations with zero, then
+divides each numerator by that study's sample size.
+}
+
+The \code{average} and \code{weighted} options impose a common correlation structure
+across studies for the numerator, while \code{simple} lets the within-study
+covariance structure vary by study.
+}
+\examples{
+R1 <- matrix(c(1, .30, .20,
+               .30, 1, .40,
+               .20, .40, 1), 3, 3)
+R2 <- matrix(c(1, .25, .10,
+               .25, 1, .35,
+               .10, .35, 1), 3, 3)
+olkin_siotani(list(R1, R2), n = c(80, 100), type = "simple")
+
 }
 \references{
 Becker, B. J. (1992). Using results from replicated studies to estimate linear models. Journal of Educational Statistics, 17(4), 341-362.
-Olkin, I. (1976). Asymptotic distribution of functions of a correlation matrix. Essays in provability and statistics: A volume in honor of Professor Junjiro Ogawa.
+
+Olkin, I. and Siotani, M. (1976). Asymptotic distribution of functions of a
+correlation matrix. In S. Ikeda, T. Hayakawa, P. K. Sen, M. Siotani, and
+Y. Fujikoshi (Eds.), Essays in Probability and Statistics: A Volume in Honor
+of Professor Junjiro Ogawa (pp. 235-251). Shinko Tsusho.
 }

@@ -1,7 +1,7 @@
 
 correlation_structures <- function(params, q_r, q_f, structure = 'UN') {
   switch(structure,
-         UN = unstructured(params, q_r = q_r),
+         UN = unstructured(params, q_r = q_r, q_f = q_f),
          DIAG1 = diag1(params, q_r = q_r, q_f = q_f),
          DIAG2 = diag2(params, q_r = q_r, q_f = q_f),
          CS = compound_symmetry(params, q_r = q_r, q_f = q_f),
@@ -11,12 +11,12 @@ correlation_structures <- function(params, q_r, q_f, structure = 'UN') {
   )
 }
 
-unstructured <- function(params, q_r) {
+unstructured <- function(params, q_r, q_f = q_r) {
 
   L_tau <- matrix(0, nrow = q_r, ncol = q_r)
   for(i in 1:q_r){
     for(j in 1:i){
-      L_tau[i, j] <- params[ q_r + (i - 1) * i/2 + j]
+      L_tau[i, j] <- params[ q_f + (i - 1) * i/2 + j]
     }
   }
   tcrossprod(L_tau)
@@ -59,7 +59,7 @@ correlation_export <- function(estimated_pars,
                                q_r = NULL,
                                structure = 'UN') {
   switch(structure,
-         UN = unstructured_est(estimated_pars, q_r = q_r),
+         UN = unstructured_est(estimated_pars, q_r = q_r, q_f = q_f),
          DIAG1 = diag1_est(estimated_pars, q_f = q_f, q_r = q_r),
          DIAG2 = diag2_est(estimated_pars, q_f = q_f, q_r = q_r),
          CS = compound_symmetry_est(estimated_pars, q_f = q_f, q_r = q_r),
@@ -70,12 +70,12 @@ correlation_export <- function(estimated_pars,
   )
 }
 
-unstructured_est <- function(estimated_pars, q_r) {
+unstructured_est <- function(estimated_pars, q_r, q_f = q_r) {
 
   L_tau_est <- matrix(0, nrow = q_r, ncol = q_r)
   for(i in 1:q_r) {
     for(j in 1:i) {
-      L_tau_est[i, j] <- estimated_pars[q_r + (i - 1)*i/2 + j]
+      L_tau_est[i, j] <- estimated_pars[q_f + (i - 1)*i/2 + j]
     }
   }
 

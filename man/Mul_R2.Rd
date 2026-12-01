@@ -18,5 +18,6 @@ correlation matrix outputted from the metafor package.}
 A vector of names
 }
 \description{
-Mul R2
+Deprecated. Use \code{\link[=model_fit]{model_fit()}} for a model fitted to a single correlation
+matrix or \code{\link[=path_model]{path_model()}} for a model fitted after meta-analytic synthesis.
 }

@@ -1,0 +1,1458 @@
+{
+  "schema_version": "1.1",
+  "review_date": "2026-09-13",
+  "scope": "preliminary_inventory_not_full_appendix_verification",
+  "target_book": "Lipsey and Wilson, Practical Meta-Analysis (2001 citation; printing to be verified from full source)",
+  "completion": {
+    "companion_index_complete": true,
+    "appendix_equations_complete": false,
+    "blocker": "Complete Appendix B text (printed pp. 172-206) is not available in the workspace or retrieved sources."
+  },
+  "sources": [
+    {
+      "id": "book_toc",
+      "url": "https://external.dandelon.com/download/attachments/dandelon/ids/CH001B0EF4AE53E10DC07C1258052004778D0.pdf",
+      "evidence": "scan of contents, PDF page 4; no appendix equations"
+    },
+    {
+      "id": "wilson_companion_2023",
+      "url": "https://www.campbellcollaboration.org/calculator/equations",
+      "version": "2023.11.27",
+      "evidence": "section index and selected displayed formulas; distinct from the book"
+    }
+  ],
+  "interpretation": "Required inputs, design labels and mathematical dispositions are proposed mars specifications, not source quotations or endorsements.",
+  "appendix_sections": [
+    {
+      "section_key": "smd_definition",
+      "page_start": 172,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_summary"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_equivalent_statistics",
+      "page_start": 173,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_t_unbalanced",
+        "smd_t_balanced",
+        "smd_f_two_groups"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_probability_recovery",
+      "page_start": 174,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_exact_p"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_frequency_reconstruction",
+      "page_start": 175,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_binary_predictor_association",
+      "page_start": 177,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_pointbiserial_unbalanced",
+        "smd_pointbiserial_balanced"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_numerator_standardizer_recovery",
+      "page_start": 178,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_mean_se",
+        "smd_total_sd",
+        "smd_combine_subgroups"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "smd_dichotomization",
+      "page_start": 187,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "smd_binary_counts",
+        "smd_phi"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "r_definition",
+      "page_start": 190,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "correlation_reported"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "r_grouped_joint_data",
+      "page_start": 191,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "correlation_scored_table"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "r_binary_continuous",
+      "page_start": 192,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "correlation_group_summary"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "r_binary_binary",
+      "page_start": 194,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "correlation_binary_table"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "r_probability_approximation",
+      "page_start": 195,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "correlation_t",
+        "correlation_t_p"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_counts",
+      "page_start": 196,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "ratios_counts"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_conditional_proportions",
+      "page_start": 196,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "ratios_proportions"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_joint_proportions",
+      "page_start": 196,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_reconstruct_from_r_margins",
+      "page_start": 197,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_reconstruct_from_chisq_margins",
+      "page_start": 197,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    },
+    {
+      "section_key": "or_from_continuous",
+      "page_start": 198,
+      "evidence": "table_of_contents_only",
+      "candidate_links": [
+        "ratios_from_smd"
+      ],
+      "link_status": "provisional_topic_mapping_not_equation_equivalence",
+      "equations_verified": false
+    }
+  ],
+  "companion_candidates": [
+    {
+      "candidate_id": "smd_summary",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.1",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "m1",
+        "sd1",
+        "n1",
+        "m2",
+        "sd2",
+        "n2"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "means_sd",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [
+        "displayed_equation_conflict_requires_independent_reference"
+      ]
+    },
+    {
+      "candidate_id": "smd_mean_se",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.2",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "m1",
+        "se1",
+        "n1",
+        "m2",
+        "se2",
+        "n2"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "means_se",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_total_sd",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.3",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "m1",
+        "m2",
+        "n1",
+        "n2",
+        "sd_total"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "means_total_sd",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_cluster_summary",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.4",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "clustered",
+      "proposed_required_inputs": [
+        "arm_means",
+        "arm_sds",
+        "arm_ns",
+        "cluster_counts",
+        "ICC",
+        "cluster_sizes"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Use cluster-level information and justified df; avoid applying a second design effect to an already adjusted SE.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_combine_subgroups",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.5",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent_disjoint_subgroups",
+      "proposed_required_inputs": [
+        "subgroup_means",
+        "subgroup_sds",
+        "subgroup_ns",
+        "arm_ids"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "implemented_helper",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [],
+      "implemented_function": "aggregate_es_subgroups"
+    },
+    {
+      "candidate_id": "smd_prepost_control",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.6",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "prepost_control",
+      "proposed_required_inputs": [
+        "pre_post_means",
+        "pre_post_sds",
+        "arm_ns",
+        "correlations",
+        "standardizer"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Variance depends on the chosen standardizer and within-person correlations; no implicit correlation default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_change_sd",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.7",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "prepost_control",
+      "proposed_required_inputs": [
+        "mean_changes",
+        "change_sds",
+        "arm_ns",
+        "correlations",
+        "standardizer"
+      ],
+      "mathematical_disposition": "sensitivity_only_without_correlations",
+      "variance_review": "Variance depends on the chosen standardizer and within-person correlations; no implicit correlation default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [
+        "displayed_equation_conflict_requires_independent_reference"
+      ]
+    },
+    {
+      "candidate_id": "smd_change_raw_sds",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.8",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "prepost_control",
+      "proposed_required_inputs": [
+        "mean_changes",
+        "pre_post_sds",
+        "arm_ns",
+        "correlations",
+        "standardizer"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Variance depends on the chosen standardizer and within-person correlations; no implicit correlation default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_t_unbalanced",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.9",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "t",
+        "df",
+        "n1",
+        "n2"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "student_t",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_t_balanced",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.10",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "t",
+        "df",
+        "n1",
+        "n2"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "student_t",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_exact_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.11",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "p",
+        "tails",
+        "effect_sign",
+        "df",
+        "n1",
+        "n2",
+        "test_origin"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "p_value",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_f_two_groups",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.12",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "F",
+        "df1",
+        "df2",
+        "n1",
+        "n2",
+        "effect_sign"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "implemented",
+      "implemented_input": "anova_f",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [
+        "displayed_equation_conflict_requires_independent_reference"
+      ]
+    },
+    {
+      "candidate_id": "smd_omnibus_f",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.13",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "displayed_equation_reviewed; see SOURCE-REVIEW.md for qualifications",
+      "target": "SMD",
+      "proposed_design": "multigroup",
+      "proposed_required_inputs": [
+        "F",
+        "all_group_means",
+        "all_group_ns",
+        "contrast_weights",
+        "residual_df"
+      ],
+      "mathematical_disposition": "not_identified_from_F_alone",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [
+        "displayed_equation_conflict_requires_independent_reference"
+      ]
+    },
+    {
+      "candidate_id": "smd_ancova",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.14",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "adjusted",
+      "proposed_required_inputs": [
+        "adjusted_contrast",
+        "SE",
+        "contrast_df",
+        "residual_variance",
+        "standardizer",
+        "covariate_information"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_factorial",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.15",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "factorial",
+      "proposed_required_inputs": [
+        "cell_means",
+        "cell_ns",
+        "ANOVA_components",
+        "contrast_weights",
+        "standardizer"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_counts",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.16",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_proportions",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.17",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "p1",
+        "p2",
+        "n1",
+        "n2",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_percentages",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.18",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "percent1",
+        "percent2",
+        "n1",
+        "n2",
+        "rounding_precision",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_prepost_counts",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.19",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "prepost_binary",
+      "proposed_required_inputs": [
+        "baseline_counts",
+        "followup_counts",
+        "arm_ns",
+        "within_person_association"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Within-person dependence is required for variance; baseline and followup cannot be treated as independent by default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_prepost_proportions",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.20",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "prepost_binary",
+      "proposed_required_inputs": [
+        "baseline_proportions",
+        "followup_proportions",
+        "arm_ns",
+        "within_person_association"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Within-person dependence is required for variance; baseline and followup cannot be treated as independent by default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_prepost_percentages",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.21",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "prepost_binary",
+      "proposed_required_inputs": [
+        "baseline_percentages",
+        "followup_percentages",
+        "arm_ns",
+        "within_person_association",
+        "rounding_precision"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Within-person dependence is required for variance; baseline and followup cannot be treated as independent by default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_chisq",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.22",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "chi2",
+        "df",
+        "N",
+        "margins",
+        "direction",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "not_identified_from_chisq_alone",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_binary_chisq_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.23",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "exact_p",
+        "df",
+        "N",
+        "margins",
+        "direction",
+        "test_origin",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_ordinal_counts",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.24",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_ordinal",
+      "proposed_required_inputs": [
+        "category_counts",
+        "arm_ids",
+        "score_values",
+        "distribution_assumptions"
+      ],
+      "mathematical_disposition": "sensitivity_only_without_scores",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_ordinal_proportions",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.25",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_ordinal",
+      "proposed_required_inputs": [
+        "category_proportions",
+        "arm_ns",
+        "score_values",
+        "distribution_assumptions"
+      ],
+      "mathematical_disposition": "sensitivity_only_without_scores",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_pointbiserial_unbalanced",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.26",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "r_pb",
+        "n1",
+        "n2",
+        "group_coding"
+      ],
+      "mathematical_disposition": "algebraic_with_unadjusted_binary_predictor",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_pointbiserial_balanced",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.27",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "r_pb",
+        "n1",
+        "n2",
+        "group_coding"
+      ],
+      "mathematical_disposition": "algebraic_with_unadjusted_binary_predictor",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_pointbiserial_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.28",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent",
+      "proposed_required_inputs": [
+        "exact_p",
+        "df",
+        "n1",
+        "n2",
+        "direction",
+        "test_origin"
+      ],
+      "mathematical_disposition": "algebraic_with_unadjusted_binary_predictor",
+      "variance_review": "Use route-matched SMD variance and correction; preserve reconstructed-input provenance.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_phi",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.29",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "phi",
+        "N",
+        "margins",
+        "coding",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_phi_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.30",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "exact_p",
+        "df",
+        "N",
+        "margins",
+        "coding",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_ols_b",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.31",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "regression",
+      "proposed_required_inputs": [
+        "b",
+        "se_b",
+        "df",
+        "predictor_coding",
+        "outcome_sd",
+        "adjustment_set"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_ols_beta",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.32",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "regression",
+      "proposed_required_inputs": [
+        "beta",
+        "predictor_sd",
+        "outcome_sd",
+        "adjustment_set",
+        "coefficient_covariance"
+      ],
+      "mathematical_disposition": "not_identified_from_beta_alone",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_logistic_b",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.33",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "logistic",
+      "proposed_required_inputs": [
+        "log_OR",
+        "se_log_OR",
+        "adjustment_set",
+        "latent_distribution"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "smd_mixed_b",
+      "source_id": "wilson_companion_2023",
+      "source_section": "1.34",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "SMD",
+      "proposed_design": "clustered_regression",
+      "proposed_required_inputs": [
+        "contrast",
+        "se_contrast",
+        "df",
+        "marginal_standardizer",
+        "random_structure"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "ratios_counts",
+      "source_id": "wilson_companion_2023",
+      "source_section": "2.1",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "companion_topic_mapped; implementation_independently_verified_against_metafor; see FAMILIES.md",
+      "target": "log_OR_or_log_RR",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "mathematical_disposition": "algebraic",
+      "variance_review": "Named LS formula and explicit boundary policy documented in FAMILIES.md; exact book equivalence unverified.",
+      "implementation_status": "implemented",
+      "implemented_input": "binary_counts",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [],
+      "implemented_measures": [
+        "OR",
+        "RR"
+      ]
+    },
+    {
+      "candidate_id": "ratios_proportions",
+      "source_id": "wilson_companion_2023",
+      "source_section": "2.2",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "log_OR_or_log_RR",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "p1",
+        "p2",
+        "n1",
+        "n2"
+      ],
+      "mathematical_disposition": "algebraic_with_counts_or_precision",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "ratios_percentages",
+      "source_id": "wilson_companion_2023",
+      "source_section": "2.3",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "log_OR_or_log_RR",
+      "proposed_design": "independent_binary",
+      "proposed_required_inputs": [
+        "percent1",
+        "percent2",
+        "n1",
+        "n2",
+        "rounding_precision"
+      ],
+      "mathematical_disposition": "algebraic_with_counts_or_precision",
+      "variance_review": "Specify binary sampling variance and zero-cell policy; cross-metric approximations require explicit uncertainty propagation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "ratios_from_smd",
+      "source_id": "wilson_companion_2023",
+      "source_section": "2.4",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "log_OR_or_log_RR",
+      "proposed_design": "cross_metric",
+      "proposed_required_inputs": [
+        "d",
+        "var_d",
+        "latent_distribution",
+        "baseline_risk_for_RR"
+      ],
+      "mathematical_disposition": "approximation",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "odds_prepost_counts",
+      "source_id": "wilson_companion_2023",
+      "source_section": "2.5",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "log_OR_or_log_RR",
+      "proposed_design": "prepost_binary",
+      "proposed_required_inputs": [
+        "baseline_counts",
+        "followup_counts",
+        "within_person_association"
+      ],
+      "mathematical_disposition": "design_specific",
+      "variance_review": "Within-person dependence is required for variance; baseline and followup cannot be treated as independent by default.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_reported",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.1",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "companion_topic_mapped; implementation_independently_verified_against_metafor; see FAMILIES.md",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "association",
+      "proposed_required_inputs": [
+        "r",
+        "n",
+        "sampling_design"
+      ],
+      "mathematical_disposition": "algebraic_transform_approximate_variance",
+      "variance_review": "Named LS formula and explicit boundary policy documented in FAMILIES.md; exact book equivalence unverified.",
+      "implementation_status": "implemented",
+      "implemented_input": "correlation",
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": [],
+      "implemented_measures": [
+        "COR",
+        "ZCOR"
+      ]
+    },
+    {
+      "candidate_id": "correlation_scored_table",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.2",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "scored_ordinal",
+      "proposed_required_inputs": [
+        "joint_counts",
+        "x_scores",
+        "y_scores"
+      ],
+      "mathematical_disposition": "sensitivity_only_without_scores",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_group_summary",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.3",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "binary_continuous",
+      "proposed_required_inputs": [
+        "m1",
+        "sd1",
+        "n1",
+        "m2",
+        "sd2",
+        "n2",
+        "group_coding"
+      ],
+      "mathematical_disposition": "algebraic_pointbiserial",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_binary_table",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.4",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "binary_binary",
+      "proposed_required_inputs": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "coding"
+      ],
+      "mathematical_disposition": "algebraic_phi",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_chisq",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.5",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "binary_binary",
+      "proposed_required_inputs": [
+        "Pearson_chi2",
+        "df1",
+        "N",
+        "sign",
+        "coding"
+      ],
+      "mathematical_disposition": "algebraic_phi_with_sign",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_chisq_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.6",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "binary_binary",
+      "proposed_required_inputs": [
+        "exact_p",
+        "df1",
+        "N",
+        "sign",
+        "Pearson_test_origin"
+      ],
+      "mathematical_disposition": "algebraic_phi_with_sign",
+      "variance_review": "A design- and estimand-specific variance/covariance derivation is required before implementation.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_t",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.7",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "association",
+      "proposed_required_inputs": [
+        "t",
+        "df",
+        "test_origin",
+        "predictor_count"
+      ],
+      "mathematical_disposition": "requires_zero_order_vs_partial_distinction",
+      "variance_review": "Distinguish the correlation estimand; Fisher transformation and variance assumptions require a separate specification.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    },
+    {
+      "candidate_id": "correlation_t_p",
+      "source_id": "wilson_companion_2023",
+      "source_section": "3.8",
+      "source_url": "https://www.campbellcollaboration.org/calculator/equations",
+      "source_review": "section_index_checked; formula_not_approved_for_implementation",
+      "target": "r_or_Fisher_z",
+      "proposed_design": "association",
+      "proposed_required_inputs": [
+        "exact_p",
+        "tails",
+        "sign",
+        "df",
+        "test_origin",
+        "predictor_count"
+      ],
+      "mathematical_disposition": "requires_zero_order_vs_partial_distinction",
+      "variance_review": "Distinguish the correlation estimand; Fisher transformation and variance assumptions require a separate specification.",
+      "implementation_status": "pending",
+      "implemented_input": null,
+      "appendix_equivalence": "not_verified",
+      "equation_review_issues": []
+    }
+  ],
+  "unmapped_book_topics": [
+    "smd_frequency_reconstruction",
+    "or_joint_proportions",
+    "or_reconstruct_from_r_margins",
+    "or_reconstruct_from_chisq_margins"
+  ],
+  "extension_candidates": [
+    {
+      "candidate_id": "smd_mean_ci",
+      "implementation_status": "implemented",
+      "implemented_input": "means_ci",
+      "source_url": "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06",
+      "source_locator": "6.5.2.2",
+      "appendix_equivalence": "not_verified",
+      "assumptions": "Unadjusted two-sided Student-t arm-mean intervals; declared confidence levels; midpoint consistency; common population variance"
+    },
+    {
+      "candidate_id": "md_arm_summaries",
+      "implementation_status": "implemented",
+      "measure": "MD",
+      "implemented_inputs": [
+        "means_sd",
+        "means_se",
+        "means_ci"
+      ],
+      "specification": "CONTINUOUS-MEASURES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "glass_arm_summaries",
+      "implementation_status": "implemented",
+      "measure": "GLASS",
+      "implemented_inputs": [
+        "means_sd",
+        "means_se",
+        "means_ci"
+      ],
+      "specification": "CONTINUOUS-MEASURES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "pcor_family",
+      "implementation_status": "implemented",
+      "measure": "PCOR",
+      "implemented_inputs": [
+        "correlation",
+        "regression_t"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "zpcor_family",
+      "implementation_status": "implemented",
+      "measure": "ZPCOR",
+      "implemented_inputs": [
+        "correlation",
+        "regression_t"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "spcor_family",
+      "implementation_status": "implemented",
+      "measure": "SPCOR",
+      "implemented_inputs": [
+        "correlation",
+        "regression_t"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "zspcor_family",
+      "implementation_status": "implemented",
+      "measure": "ZSPCOR",
+      "implemented_inputs": [
+        "correlation",
+        "regression_t"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "rd_family",
+      "implementation_status": "implemented",
+      "measure": "RD",
+      "implemented_inputs": [
+        "binary_counts"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "pr_family",
+      "implementation_status": "implemented",
+      "measure": "PR",
+      "implemented_inputs": [
+        "proportion_counts"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "plo_family",
+      "implementation_status": "implemented",
+      "measure": "PLO",
+      "implemented_inputs": [
+        "proportion_counts"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "pln_family",
+      "implementation_status": "implemented",
+      "measure": "PLN",
+      "implemented_inputs": [
+        "proportion_counts"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "irr_family",
+      "implementation_status": "implemented",
+      "measure": "IRR",
+      "implemented_inputs": [
+        "incidence_counts"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "rom_family",
+      "implementation_status": "implemented",
+      "measure": "ROM",
+      "implemented_inputs": [
+        "means_sd",
+        "means_se",
+        "means_ci"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    },
+    {
+      "candidate_id": "hr_family",
+      "implementation_status": "implemented",
+      "measure": "HR",
+      "implemented_inputs": [
+        "reported_log_se"
+      ],
+      "specification": "FAMILIES.md",
+      "source_url": "https://wviechtb.github.io/metafor/reference/escalc.html",
+      "book_equivalence": "pending_full_appendix_verification"
+    }
+  ],
+  "uncertainty_transformations": {
+    "function": "transform_es",
+    "status": "implemented",
+    "method": "first_order_delta",
+    "scalar_maps": [
+      "fisher_z",
+      "inverse_fisher",
+      "log",
+      "exp",
+      "logit",
+      "inverse_logit"
+    ],
+    "custom_derivatives": true,
+    "multivariate_jacobian": true,
+    "covariance_policy": "full covariance required for multivariate maps; missing off-diagonals not assumed zero",
+    "specification": "TRANSFORMATIONS.md"
+  },
+  "covariance_construction": {
+    "function": "compute_es_covariance",
+    "status": "implemented_first_batch",
+    "measures": [
+      "MD",
+      "OR",
+      "RR",
+      "RD",
+      "ROM",
+      "IRR"
+    ],
+    "method": "shared_independent_arms.v1",
+    "specification": "COVARIANCE.md",
+    "remaining": "joint standardized effects, correlations, repeated outcomes/times, partial overlap, adjusted estimates"
+  }
+}

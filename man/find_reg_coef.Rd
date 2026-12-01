@@ -19,5 +19,6 @@ correlation matrix outputted from the metafor package.}
 A vector of regression coefficient estimates.
 }
 \description{
-Find regression coefficients
+Deprecated. Use \code{\link[=model_fit]{model_fit()}} for a model fitted to a single correlation
+matrix or \code{\link[=path_model]{path_model()}} for a model fitted after meta-analytic synthesis.
 }

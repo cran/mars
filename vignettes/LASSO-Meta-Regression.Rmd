@@ -1,0 +1,328 @@
+---
+title: "LASSO Meta-Regression with MARS"
+author: "mars authors"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LASSO Meta-Regression with MARS}
+  %\VignetteEngine{knitr::rmarkdown}
+  \usepackage[utf8]{inputenc}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE,comment="#>")
+```
+
+```{r package}
+library(mars)
+```
+
+`mars_lasso()` fits sparse linear moderator models for univariate, nested
+multilevel and multivariate meta-analysis. Its wrappers are
+`mars_lasso_univariate()`, `mars_lasso_multilevel()` and
+`mars_lasso_multivariate()`. Intercepts and outcome baselines remain unpenalized.
+Moderator selection is exploratory: the output contains point estimates and
+numerical/tuning diagnostics, without ordinary Wald standard errors, p-values or
+confidence intervals for selected coefficients.
+
+## Equivalent Entry Points
+
+`mars(..., lasso=TRUE)` calls `mars_lasso()` directly and returns the same
+`mars_lasso` class. It fits one selected penalized model, with the complete
+penalty path and tuning diagnostics. Both routes share the default grid
+`10^seq(2,-3,length.out=20)`, five study-grouped folds, the one-standard-error
+selection rule, unpenalized baselines and training-fold standardization.
+
+Pass tuning controls through `lasso_args` in `mars()`. For example, these calls
+produce identical coefficients, variance components, paths, folds, validation
+scores and predictions:
+
+```{r equivalent-interfaces}
+controls <- list(lambda_grid=c(10,1,.1), folds=3, seed=2, selection="1se")
+direct <- do.call(mars_lasso_univariate, c(list(
+  data=teacher_expectancy, formula=yi~year+weeks,
+  studyID="study", variance="vi"), controls))
+main <- mars(teacher_expectancy, studyID="study", formula=yi~year+weeks,
+  variance="vi", lasso=TRUE, lasso_args=controls)
+stopifnot(identical(coef(main), coef(direct)),
+  identical(main$cv, direct$cv),
+  identical(predict(main), predict(direct)))
+coef(main)
+```
+
+| Setting | `mars(lasso=TRUE)` | `mars_lasso()` |
+|:--|:--|:--|
+| Input columns, formula, sampling covariance, missing handling | Ordinary top-level arguments | Same arguments |
+| Penalty grid, selection, standardization, covariance estimation, correlation scale, seed | `lasso_args` | Direct arguments |
+| Cross-validation folds | `lasso_args$folds` or `lasso_args$K` | `folds` |
+| Numerical convergence tolerance | `lasso_args$tol` or explicit top-level `tol` | `tol` |
+| Fixed penalty | `lasso_args=list(selection="fixed",lambda=.1)` | `selection="fixed",lambda=.1` |
+| Formula model structure | Omitted means univariate; `"multilevel"` for nested effects | Same |
+| Multivariate structure | Omitted, `"multivariate"` or `"DIAG1"` | `"multivariate"`, inferred from effect-size inputs |
+
+Both routes use penalized ML. In `mars()`, an omitted `estimation_method` uses ML
+for LASSO; explicitly supplied `"REML"` is rejected. The multivariate LASSO
+model estimates diagonal heterogeneity by outcome; explicit `"UN"` and
+`"DIAG2"` are rejected. Correlations default to Fisher-z fitting with matched
+sampling covariance, and predictions return correlations. Formula responses
+remain on the supplied scale; sampling variances retain matching units.
+
+`scale_formula`, user `weights`, fixed `tau2`, robust-inference arguments,
+`intercept=TRUE` and alternative optimizers are unsupported. To fix all
+heterogeneity at zero, use `lasso_args=list(heterogeneity="none")`. Unsupported
+controls fail explicitly. All fold diagnostics are always retained;
+`all_lasso_metrics=FALSE` and `lambda_tolerance=0` are accepted as inert controls.
+Other values are rejected. The `min` rule breaks exact ties toward the larger
+penalty, and there is no smaller-penalty tolerance rule. `K` and `folds`, or
+both placements of `tol`, must not be supplied together.
+
+Use `summary()`, `coef()`, `predict()` and `plot()` on either result. Ordinary
+`mars` inference and diagnostic methods do not apply to selected LASSO fits.
+An ordinary follow-up fit requires a separate `mars(...,lasso=FALSE)` call;
+its ordinary tests do not account for selecting predictors from the same data.
+
+## Objective, Scale and Penalty
+
+For $G$ independent studies or outermost groups, the fitting criterion is
+
+$$
+\frac{1}{2G}\sum_{g=1}^G\left\{\log|V_g|+
+(y_g-X_g\beta)^\top V_g^{-1}(y_g-X_g\beta)\right\}
++\lambda\sum_j a_j|\beta_j|.
+$$
+
+$V_g$ includes known/estimated sampling covariance and nonnegative variance
+components. The Gaussian normalizing constant does not affect fitting and is
+omitted from this objective. Cross-validation scores include that constant.
+$a_j$ is zero for baselines and one for moderators by default. Named
+`penalty_factor` values can change moderator weights or keep specified
+moderators unpenalized. The factors are not rescaled. This definition makes
+lambda values specific to this objective, design and response scale; they are
+not numerically interchangeable with penalties from differently normalized
+software.
+
+With `standardize=TRUE`, each nonbaseline model-matrix column is centered and
+scaled using training sample means and sample standard deviations. If a formula
+explicitly omits an intercept, predictors are scaled without centering. Encoded
+categorical contrasts and interactions are penalized individually; this is not
+group LASSO, and reference-level coding can affect selection. Transformed
+predictors retain their specified units when coefficients are restored.
+
+Coordinate descent updates the mean model conditional on covariance. Bounded
+ML optimization updates variance components. Paths use descending penalties,
+warm starts and deterministic zero-variance and positive-variance restarts. The joint problem is
+nonconvex when variance components are estimated; convergence and stationarity
+checks do not establish a global optimum. `heterogeneity="none"` fixes those
+components at zero and yields a convex penalized GLS mean problem.
+
+## Univariate Moderator Selection
+
+```{r univariate}
+fit_uni <- mars_lasso_univariate(
+  teacher_expectancy, yi ~ year + weeks, "study", "vi",
+  lambda_grid=c(10,1,.1,.01), folds=3, seed=1
+)
+summary(fit_uni)
+coef(fit_uni)
+coef(fit_uni, standardized=TRUE)
+```
+
+The intercept is retained regardless of penalty strength. Larger penalties
+usually shrink more moderator coefficients to exactly zero, although joint
+variance estimation can produce more complicated paths. A zero coefficient is
+a result of penalized optimization, not evidence that a population effect is zero.
+Univariate heterogeneity adds independent effect-level variance. Repeated effect
+records share a CV fold via `studyID`; dependency beyond the specified sampling
+covariance needs an appropriate multilevel or multivariate model.
+
+```{r univariate-prediction}
+predict(fit_uni, teacher_expectancy[1:4,c("year","weeks")])
+fit_uni$path_diagnostics
+```
+
+Predictions use frozen training terms, transformations and standardization.
+They are population mean predictions for new studies and have no post-selection
+prediction intervals.
+
+```{r paths, fig.width=9, fig.height=4}
+old_par <- par(mfrow=c(1,2))
+plot(fit_uni,type="cv")
+plot(fit_uni,type="coefficients")
+par(old_par)
+```
+
+## Grouped Cross-Validation and Selection Rules
+
+Every study or outermost multilevel group belongs to one fold. Training-fold
+standardization, transformations, sampling-covariance pooling, EM moments and
+variance estimation are fitted without held-out observations. Known random
+intercept BLUPs are not used to predict the held-out group. Validation evaluates
+its Gaussian log density using training variance estimates and its sampling
+inputs. Each group contributes a complete log-density score; groups reporting
+more outcomes can contribute more to the score.
+
+```{r folds}
+fit_uni$fold_assignments
+fit_uni$cv
+head(fit_uni$fold_scores)
+fit_uni$fold_diagnostics
+```
+
+`selection="min"` picks the eligible penalty with the lowest mean fold score.
+The default `"1se"` picks the largest eligible penalty whose mean score is within
+one approximate standard error of that minimum. The standard error is the
+standard deviation of the $K$ fold mean scores divided by $\sqrt K$. This is a
+tuning heuristic, not an inferential confidence interval. Smaller Gaussian NLL
+is better; negative scores are possible with concentrated densities.
+
+Every fold must succeed, and the full-data path fit must converge, for a penalty
+to be eligible. Unsupported held-out factor levels or failed optimization are
+reported in diagnostics rather than assigned invented scores. If no penalty is
+eligible, fitting stops with the reasons. Expand a grid when selection reaches
+an endpoint. The default grid is fixed in advance; it is not learned from
+held-out outcomes.
+
+The scores used to select lambda are not an independent final performance
+estimate. Use a separate outer grouped validation loop when tuning, selecting
+moderators or making predictive performance claims.
+
+## Fixed Penalty and Required Moderators
+
+Use `selection="fixed"` to fit a prespecified penalty without tuning. Named
+penalty weights can retain a required moderator while penalizing others.
+
+```{r fixed-penalty}
+fit_fixed <- mars_lasso_univariate(
+  teacher_expectancy, yi ~ year + weeks, "study", "vi",
+  selection="fixed", lambda=.1, penalty_factor=c(year=0)
+)
+coef(fit_fixed)
+fit_fixed$penalty_factor
+```
+
+Fixed-penalty models still undergo numerical convergence checks. Setting lambda
+to zero recovers unpenalized ML/GLS point estimation when the design and variance
+model are identifiable, but this interface still returns point estimates without
+ordinary inference. Use the main `mars()` workflow for a prespecified
+confirmatory model. Refitting selected moderators on the same observations does
+not by itself account for selection.
+
+## Nested Multilevel Model
+
+```{r multilevel}
+fit_ml <- mars_lasso_multilevel(
+  school, effect ~ year + (1 | district/study), "district", "var",
+  lambda_grid=c(1,.1,.01), folds=3, seed=2
+)
+summary(fit_ml)
+predict(fit_ml,school[1:4,"year",drop=FALSE])
+```
+
+`studyID` names the outermost independent group, here district. All nested studies
+in a district stay together in cross-validation. Nested child labels are combined
+with ancestor IDs, so reused child labels in different districts remain distinct.
+One additive nested random-intercept term is supported. Random slopes, crossed
+terms and variance scale formulas are not supported by this interface.
+Variance components are nonnegative conditional ML point estimates under the
+penalized mean model. They are unpenalized but may change as the mean model shrinks.
+
+## Multivariate Correlations
+
+Wide correlation inputs use a complete set of pair-named columns. Sampling
+covariance is retained across the correlations from each study.
+
+```{r correlation}
+set.seed(11)
+cor_data <- data.frame(
+  id=1:18, N=120,
+  b_a=seq(.1,.35,length.out=18)+rnorm(18,sd=.005),
+  c_a=seq(.2,.4,length.out=18)+rnorm(18,sd=.005),
+  c_b=seq(.3,.5,length.out=18)+rnorm(18,sd=.005),
+  z=seq(-1,1,length.out=18)
+)
+fit_cor <- mars_lasso_multivariate(
+  cor_data,"id","cor",sample_size="N",variable_names=c("b_a","c_a","c_b"),
+  multivariate_covs=~z,lambda_grid=c(1,.1,.01),folds=3,seed=3
+)
+summary(fit_cor)
+```
+
+The default mean model has an unpenalized baseline for each outcome and common
+moderator slopes across outcomes. `outcome_specific=TRUE` fits separate penalized
+moderator slopes for each outcome. Between-study heterogeneity is diagonal by
+outcome; the sampling covariance remains fully represented. This model does not
+estimate an unstructured between-outcome heterogeneity matrix.
+
+Correlations are fitted on the Fisher-z scale by default: $z=\operatorname{atanh}(r)$
+with delta covariance $J S J^\top$, $J_{ii}=1/(1-r_i^2)$. Coefficients are working-
+scale location coefficients; prediction returns $\tanh(\widehat z)$ rather than
+an expectation integrated over random effects. `prediction_scale="raw"` instead
+fits raw correlations and can extrapolate outside $[-1,1]$.
+
+For pooled covariance types, CV uses the training Olkin-Siotani numerator at each
+held-out sample size. Fisher-z derivatives for these held-out blocks use training
+pooled correlations. Simple study-specific covariance uses the supplied held-out
+study's sampling inputs; those are not used to estimate training parameters.
+
+```{r correlation-matrices}
+first <- fit_cor$data[fit_cor$data$study==fit_cor$data$study[1],,drop=FALSE]
+predict(fit_cor,first,type="working")
+matrices <- predict(fit_cor,first,type="matrix",matrix_action="error")
+matrices[[1]]
+attr(matrices,"diagnostics")
+```
+
+Matrix prediction needs the internal group and effect columns named by
+`study_id` and `effect_id`. Pairwise Fisher-z bounds do not guarantee a valid joint
+matrix. `matrix_action="warn"` checks complete matrices; `"error"` rejects
+invalid ones; explicit `"repair"` applies the already imported Matrix package's
+nearest correlation-matrix projection and records the changes. Repair changes
+estimates and supplies no inferential correction.
+
+## Long-Form Multivariate SMDs
+
+For SMDs, supply a unique effect ID per study and a supported sampling-covariance
+type. Shared-control sampling covariance and diagonal outcome-specific
+heterogeneity are different components of the model.
+
+```{r smd}
+smd_example <- data.frame(
+  id=rep(1:15,each=2), pair=rep(c("a","b"),15), N=100,nt=50,nc=50,
+  control_id="control", z=rep(seq(-1,1,length.out=15),each=2)
+)
+smd_example$yi <- rep(c(.1,.3),15)+.2*smd_example$z+.04*sin(1:30)
+fit_smd <- mars_lasso_multivariate(
+  smd_example,"id","smd",effectID="pair",sample_size="N",effectsize_name="yi",
+  varcov_type="smd_shared_control",multivariate_covs=~z,
+  lambda_grid=c(1,.1,.01),folds=3,seed=4
+)
+coef(fit_smd)
+```
+
+## Missingness, Identification and Interpretation
+
+`missing="remove"` removes incomplete required records and leaves unrelated
+columns alone. For wide correlations it removes the whole incomplete matrix.
+`missing="em"` supports continuous moderator completion, fitted in each training
+fold and transferred through frozen conditional-normal moments. Missing
+categorical variables and entirely missing moderator columns are unsupported;
+imputation uncertainty is not propagated.
+
+Penalized models can have more predictors than observations, but unpenalized
+columns must be identifiable. Rank deficiency among penalized columns can make
+individual coefficients nonunique, so the output records a note. Unknown factor
+levels, outcome IDs and invalid covariance are explicit errors. Always inspect
+path and fold diagnostics before interpreting selected variables.
+
+The fixed-covariance mean problem follows the Gaussian LASSO coordinate descent
+approach described by Friedman et al. (2010). Unpenalized variance-model checks
+can be compared with the corresponding ML models in
+[metafor](https://wviechtb.github.io/metafor/reference/rma.mv.html).
+Neither package is a runtime dependency of this implementation. Selecting
+moderators and then reporting conventional p-values from a same-data refit is
+not selection-aware inference.
+
+## References
+
+Friedman, J., Hastie, T., & Tibshirani, R. (2010). Regularization Paths for
+Generalized Linear Models via Coordinate Descent. *Journal of Statistical
+Software, 33*(1), 1–22.

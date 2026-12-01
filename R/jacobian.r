@@ -39,7 +39,7 @@ jacobian_pcor <- function(R) {
   Rinv <- solve(R)
 
   nvp <- 0.5 * n * (n - 1)
-  Rgen <- corpcor::vec2sm(2 * seq(nvp), diag=FALSE)
+  Rgen <- lower_vector_to_symmetric(2 * seq(nvp), diag = FALSE)
   diag(Rgen) <- 1
 
   ## Generates the Transition Matrix KcT ##

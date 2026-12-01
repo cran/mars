@@ -6,6 +6,7 @@
 \usage{
 estimation(
   formula = NULL,
+  scale_formula = NULL,
   effect_name = NULL,
   studyID = NULL,
   effectID = NULL,
@@ -20,14 +21,30 @@ estimation(
   N = NULL,
   missing = "remove",
   robustID = NULL,
+  robust_args = list(),
+  unique_n = NULL,
+  lasso = FALSE,
+  lasso_args = list(lambda_grid = 10^seq(1, -3, length.out = 5), K = 5, all_lasso_metrics
+    = FALSE, lambda_tolerance = 0),
   multivariate_covs = NULL,
+  tau2 = NULL,
   tol = 1e-10,
+  control = list(maxit = 1000L),
+  vcov_method = c("gls", "observed"),
   ...
 )
 }
 \arguments{
 \item{formula}{The formula used for specifying the fixed and random structure.
 Used for univariate and multilevel structures.}
+
+\item{scale_formula}{Optional one-sided formula for modeling the
+log-heterogeneity in location-scale models. Currently supported for
+\code{structure = "univariate"} and \code{structure = "multilevel"}.
+For multilevel models, this can be either a single one-sided formula
+applied to every random-effect component or a list of one-sided formulas
+aligned to the random-effect components. Multilevel scale predictors must
+be invariant within the top-level \code{studyID} cluster.}
 
 \item{effect_name}{Character string representing the name of the effect size
 column in the data.}
@@ -57,22 +74,95 @@ meaning no intercept. See details for more information.}
 
 \item{N}{Character string representing the sample size of the studies.}
 
-\item{missing}{What to do with missing data, default is 'remove'}
+\item{missing}{What to do with missing data. Use \code{"remove"} to
+drop incomplete rows, \code{"keep"} to keep rows as-is, or
+\code{"em"} to impute missing moderator values via a multivariate-normal
+EM routine before dropping any remaining incomplete rows.
+Only continuous missing moderators are supported. Repeated studies require
+study-level invariant moderators. Single completion does not propagate
+imputation uncertainty; a warning and metadata flag identify conditional inference.}
 
 \item{robustID}{A character vector specifying the cluster group to use for computing the robust standard errors.}
 
+\item{robust_args}{Named list controlling robust covariance and inference.
+Supported entries include \code{type}, \code{inference}, \code{joint_test}, \code{target},
+\code{level}, \code{fallback}, and \code{tol}.}
+
+\item{unique_n}{A numeric vector of unique sample sizes, calculated internally.}
+
+\item{lasso}{TRUE/FALSE indicator that specifies if lasso results are returned.
+TRUE means lasso results will be run, if number of predictors is less than number of effect sizes,
+both lasso and non-lasso results will be returned, if number of predictors is equal to or greater
+than the number of effect sizes, the lasso results will only be returned.}
+
+\item{lasso_args}{A list of LASSO specific arguments.
+\code{lambda_tolerance} controls tie-breaking across lambda values by choosing
+the smaller lambda when CV metrics are within this tolerance.}
+
 \item{multivariate_covs}{A one-sided formula to specify the covariates used in a multivariate analysis.}
 
+\item{tau2}{Optional user-supplied between-study variance or covariance.
+If \code{NULL}, heterogeneity is estimated. For univariate models, supply
+one non-negative value. For multilevel models, supply one non-negative
+value per random-effect component. For multivariate \code{DIAG2} models,
+supply one common value; for \code{DIAG1}, one value per outcome; and for
+\code{UN}, a positive semidefinite covariance matrix.}
+
 \item{tol}{Tolerance for estimating, passed to \code{optim}}
+
+\item{control}{Named ordinary-optimizer controls. The default allows 1000
+iterations. For example, \code{list(maxit=2000)} increases that allowance.
+An explicit \code{control$factr} overrides \code{tol}. Nonconvergence emits a warning
+and is printed in summaries; downstream correlation synthesis rejects it.}
+
+\item{vcov_method}{Model-based coefficient covariance: \code{"gls"} (default)
+uses conditional GLS/expected information; \code{"observed"} uses the coefficient
+block of the inverse full observed ML information. Observed information
+requires a converged ML fit and a positive-definite full Hessian, and is
+withheld at heterogeneity boundaries. With supplied fixed \code{tau2}, both
+methods use the conditional coefficient covariance. This choice is retained
+for summaries, Wald intervals/tests and downstream correlation/CFA models.
+Cluster-robust covariance remains a separate inference choice.}
 
 \item{...}{Additional arguments to pass to \code{optim}.}
 }
 \value{
 Output is a named list; The output returns the estimated parameters,
 fit statistics, estimation inputs.
+For multivariate fits, \code{QE$components} contains marginal homogeneity
+tests for each outcome, fitted separately using its sampling covariance.
+These tests do not generally sum to the joint Q. \code{QE$joint_contributions}
+allocates the joint Q by outcome as sums of \eqn{r \odot (S^{-1}r)}; these
+contributions can be negative and have no separate chi-square test.
+Both are data frames that can be exported with \code{\link[utils:write.csv]{utils::write.csv()}}.
 }
 \description{
 The primary estimation function for conducting the optimization. The function
 is typically called through the \link{mars} function, but can be called here
 directly.
+}
+\examples{
+\donttest{
+fit <- estimation(
+  formula = yi ~ 1,
+  effect_name = "yi",
+  studyID = "study",
+  variance = "vi",
+  data = teacher_expectancy,
+  structure = "univariate",
+  varcov_type = "univariate"
+)
+fit$coefficients
+}
+
+}
+\references{
+Harville, D. A. (1977). Maximum likelihood approaches to variance
+component estimation and to related problems. \emph{Journal of the American
+Statistical Association}, 72(358), 320--338.
+\doi{10.1080/01621459.1977.10480998}.
+
+Patterson, H. D., and Thompson, R. (1971). Recovery of inter-block
+information when block sizes are unequal. \emph{Biometrika}, 58(3), 545--554.
+\doi{10.1093/biomet/58.3.545}.
 }

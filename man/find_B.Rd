@@ -2,45 +2,30 @@
 % Please edit documentation in R/optimization.r
 \name{find_B}
 \alias{find_B}
-\title{Estimate regression coefficients}
+\title{Estimate Regression Coefficients from a Correlation Matrix}
 \usage{
 find_B(model_input, R)
 }
 \arguments{
 \item{model_input}{Model input as a character string. Multiple models need
-to be on their own line. Model syntax uses lavann like syntax, see details
-for more details about this syntax.}
+to be on their own line. Regression syntax uses a lavaan-like
+\code{outcome ~ predictor1 + predictor2} form.}
 
-\item{R}{A correlation matrix, most likely this will be the average
-correlation matrix outputted from the metafor package.}
+\item{R}{A named correlation matrix, typically the pooled correlation matrix
+extracted from a fitted \code{\link{mars}} object.}
 }
 \value{
-A list of parameter estimates
+A list of named vectors of standardized regression coefficients, one
+element per regression equation in \code{model_input}.
 }
 \description{
-Estimate regression coefficients
+Deprecated. Use \code{\link[=model_fit]{model_fit()}} for a model fitted to a single correlation
+matrix or \code{\link[=path_model]{path_model()}} for a model fitted after meta-analytic synthesis.
 }
 \details{
-Coming soon.
-
-The output will be the same length as the number of regression equations
-specified in the model_input argument.
-}
-\examples{
-Br <-  matrix(c(1.00000000, -0.09773331, -0.1755029,  0.3186775,
--0.09773331,  1.00000000,  0.5271873, -0.4175596,
--0.17550292,  0.5271872,  1.0000000, -0.4006848,
-0.31867753, -0.41755963, -0.4006848,  1.0000000),
-nrow = 4, byrow = TRUE)
-
-colnames(Br) <- c("Performance",  "Self_confidence",  "Cognitive", "Somatic" )
-
-rownames(Br) <- colnames(Br)
-
-## Proposed path model
-model <- "## Regression paths
-Performance ~  Self_confidence  + Cognitive  + Somatic
-Self_confidence ~ Cognitive + Somatic "
-
-find_B(model, Br)
+Each regression line is parsed independently. For a statement such as
+\code{y ~ x1 + x2}, the function reorders \code{R} into predictor and
+outcome blocks and computes the standardized least-squares coefficients as
+\eqn{R_{xx}^{-1} R_{xy}}. Blank lines and comment lines are ignored by the
+lower-level model parser.
 }

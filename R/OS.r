@@ -1,106 +1,138 @@
-#' Olkin & Siotani 1976 variance-covariance numerator
-#'
-#' Computation for the numerator of the variance-covariance matrix.
-#'
-#' @param data A correlation matrix.
-#'
-#' @returns A matrix representing the variance-covariance matrix.
-#'
-#' @export
+# Internal helper for the Olkin-Siotani numerator.
 OS <- function(data) {
-
   nvar <- ncol(data)
 
   pp <- nvar * (nvar - 1) / 2 #number of correlations
 
-  covmtx <- matrix(0, nrow = pp, ncol = pp)
+  pair_idx <- utils::combn(nvar, 2)
+  covmt <- matrix(0, nrow = pp, ncol = pp)
 
-  x <- array(0, dim = c(nvar, nvar, nvar, nvar))
-  y <- array(0, dim = c(nvar, nvar, nvar, nvar))
+  for (i in seq_len(pp)) {
+    s <- pair_idx[1, i]
+    t <- pair_idx[2, i]
 
-  covm <- array(0, dim = c(nvar, nvar, nvar, nvar))
-  for (s in 1:(nvar-1)){
-    for (t in (s+1):nvar){
-      for (u in s:(nvar-1)){
-        for (v in (u+1):nvar){
-          if (s!=u | t<=v) {
-            x[s,t,u,v] <- 0.5*data[s,t]*data[u,v]*((data[s,u])^2+(data[s,v])^2+(data[t,u])^2+(data[t,v])^2)+data[s,u]*data[t,v]+data[s,v]*data[t,u]
-            y[s,t,u,v] <- data[s,t]*data[s,u]*data[s,v]+data[t,s]*data[t,u]*data[t,v]+data[u,s]*data[u,t]*data[u,v]+data[v,s]*data[v,t]*data[v,u]
-            covm[s,t,u,v] <- (x[s,t,u,v] - y[s,t,u,v])
-          } else {
-            x[s,t,u,v] <- y[s,t,u,v] <- covm[s,t,u,v] <- 0
-          }
-        }
-      }
+    for (j in i:pp) {
+      u <- pair_idx[1, j]
+      v <- pair_idx[2, j]
+
+      x <- 0.5 *
+        data[s, t] *
+        data[u, v] *
+        ((data[s, u])^2 + (data[s, v])^2 + (data[t, u])^2 + (data[t, v])^2) +
+        data[s, u] * data[t, v] +
+        data[s, v] * data[t, u]
+
+      y <- data[s, t] *
+        data[s, u] *
+        data[s, v] +
+        data[t, s] * data[t, u] * data[t, v] +
+        data[u, s] * data[u, t] * data[u, v] +
+        data[v, s] * data[v, t] * data[v, u]
+
+      covmt[i, j] <- x - y
+      covmt[j, i] <- covmt[i, j]
     }
   }
-  covmt <- matrix(NA, nrow = pp, ncol = pp)
-  for (s in 1:(nvar-1)){
-    for (t in (s+1):nvar){
-      for (u in s:(nvar-1)){
-        for (v in (u+1):nvar){
-          if (nvar>3){
-            if (u<(nvar-1) && s<(nvar-1)){
-              if (((s-1)*(nvar-s+1)+t-s)<((u-1)*(nvar-1)+v-u)) {
-                covmt[((s-1)*(nvar-1)+t-s),((u-1)*(nvar-1)+v-u)] <- covmt[((u-1)*(nvar-1)+v-u),((s-1)*(nvar-1)+t-s)] <- covm[s,t,u,v]
-              }
-              if (((s-1)*(nvar-1)+t-s)==((u-1)*(nvar-1)+v-u)) {
-                covmt[((s-1)*(nvar-1)+t-s),((u-1)*(nvar-1)+v-u)] <- covm[s,t,u,v]
-              }
-            }
-            if (u==(nvar-1) && s<(nvar-1)) {
-              covmt[((s-1)*(nvar-1)+t-s),(2*nvar-3+v-u)] <- covmt[(2*nvar-3+v-u),((s-1)*(nvar-1)+t-s)] <- covm[s,t,u,v]
-            }
-            if (u==(nvar-1) && s==(nvar-1)) {
-              covmt[(2*nvar-3+t-s),(2*nvar-3+v-u)] <- covm[s,t,u,v]
-            }
-          }
-          if (nvar==3) {
-            if (((s-1)*(nvar-s+1)+t-s)<((u-1)*(nvar-1)+v-u)) {
-              covmt[((s-1)*(nvar-1)+t-s),((u-1)*(nvar-1)+v-u)] <- covmt[((u-1)*(nvar-1)+v-u),((s-1)*(nvar-1)+t-s)] <- covm[s,t,u,v]
-            }
-            if (((s-1)*(nvar-1)+t-s)==((u-1)*(nvar-1)+v-u)) {
-              covmt[((s-1)*(nvar-1)+t-s),((u-1)*(nvar-1)+v-u)] <- covm[s,t,u,v]
-            }
-          }
-        }
-      }
-    }
-  }
+
   covmt
 }
 
 
 #' Olkin & Siotani variance-covariance matrix
 #'
-#' Computational function to compute the Olkin & Siotani (1976)
-#' variance-covariance matrix for correlation matrices. It allows the user to
-#' specify three different computations.
+#' Computes the Olkin & Siotani (1976) asymptotic variance-covariance matrix
+#' for the unique elements of one or more correlation matrices. The resulting
+#' matrices can be used as within-study sampling covariance matrices when
+#' synthesizing dependent correlations.
 #'
-#' @param data A correlation matrix or a list of correlation matrices.
-#' @param n Sample size
-#' @param type The type of Olkin and Siotani correction to make.
+#' @param data A list of square, symmetric correlation matrices. Each matrix
+#'   should contain the same variables in the same order. Missing correlations
+#'   may be coded as `NA`.
+#' @param n Numeric vector of study sample sizes, in the same order as `data`.
+#' @param type Character string specifying how the Olkin and Siotani numerator
+#'   is computed before division by the study-specific sample sizes. See
+#'   Details.
 #'
 #' @details
-#' The three possible computations that can be specified are:
-#' + average: Average all the correlations element-wise to pool into a single correlation matrix.
-#'   The variance-covariance is computed from the averaged correlation matrix, then divided by study specific sample sizes.
-#' + weighted: Same as the average process-wise, but uses a weighted average to pool into a single correlation matrix.
-#' + simple: Computes the variance-covariance for each individual correlation matrix, then divide these by the study specific sample sizes.
+#' For a correlation matrix with `p` variables, each returned matrix has
+#' `p * (p - 1) / 2` rows and columns, corresponding to the vector of unique
+#' off-diagonal correlations ordered as the pairs returned by
+#' `utils::combn(p, 2)`: `(1, 2)`, `(1, 3)`, ..., `(p - 1, p)`. The function
+#' returns one variance-covariance matrix per study.
+#'
+#' Let `R` be the correlation matrix used for the numerator, and let `r_ab`
+#' denote the correlation between variables `a` and `b`. For two correlations
+#' indexed by variable pairs `(s, t)` and `(u, v)`, the Olkin-Siotani numerator
+#' element is
+#'
+#' \deqn{
+#' A_{st,uv} =
+#' \frac{1}{2} r_{st} r_{uv}
+#' \left(r_{su}^2 + r_{sv}^2 + r_{tu}^2 + r_{tv}^2\right)
+#' + r_{su} r_{tv} + r_{sv} r_{tu}
+#' - r_{st} r_{su} r_{sv}
+#' - r_{ts} r_{tu} r_{tv}
+#' - r_{us} r_{ut} r_{uv}
+#' - r_{vs} r_{vt} r_{vu}.
+#' }
+#'
+#' For study `i`, the returned sampling variance-covariance matrix is
+#' \eqn{A_i/n_i}, where \eqn{A_i} is either study-specific or computed from a pooled
+#' correlation matrix depending on `type`.
+#'
+#' The `type` argument controls how the correlation matrix used in the
+#' Olkin-Siotani numerator is obtained:
+#' + `average`: Averages the
+#'   correlation matrices element-wise using all available data, computes a single Olkin-Siotani
+#'   numerator from that average matrix, and divides copies of that numerator by
+#'   each study's sample size.
+#' + `weighted`: Forms a sample-size-weighted average correlation matrix. For
+#'   each correlation, studies with `NA` do not contribute to the weighted
+#'   denominator. A single Olkin-Siotani numerator is computed from the weighted
+#'   average matrix and divided by each study's sample size.
+#' + `simple`: Computes the Olkin-Siotani numerator separately for each study's
+#'   correlation matrix after replacing missing correlations with zero, then
+#'   divides each numerator by that study's sample size.
+#'
+#' The `average` and `weighted` options impose a common correlation structure
+#' across studies for the numerator, while `simple` lets the within-study
+#' covariance structure vary by study.
 #'
 #' @references
 #' Becker, B. J. (1992). Using results from replicated studies to estimate linear models. Journal of Educational Statistics, 17(4), 341-362.
-#' Olkin, I. (1976). Asymptotic distribution of functions of a correlation matrix. Essays in provability and statistics: A volume in honor of Professor Junjiro Ogawa.
 #'
-#' @returns List of matrices, same length as the number of studies or number of correlation matrices.
+#' Olkin, I. and Siotani, M. (1976). Asymptotic distribution of functions of a
+#' correlation matrix. In S. Ikeda, T. Hayakawa, P. K. Sen, M. Siotani, and
+#' Y. Fujikoshi (Eds.), Essays in Probability and Statistics: A Volume in Honor
+#' of Professor Junjiro Ogawa (pp. 235-251). Shinko Tsusho.
+#'
+#' @returns A list of variance-covariance matrices with the same length as
+#'   `data`. Each matrix corresponds to one study and is scaled by the
+#'   associated value in `n`.
+#'
+#' @examples
+#' R1 <- matrix(c(1, .30, .20,
+#'                .30, 1, .40,
+#'                .20, .40, 1), 3, 3)
+#' R2 <- matrix(c(1, .25, .10,
+#'                .25, 1, .35,
+#'                .10, .35, 1), 3, 3)
+#' olkin_siotani(list(R1, R2), n = c(80, 100), type = "simple")
 #'
 #' @export
-olkin_siotani <- function(data, n, type = c('average','weighted', 'simple')) {
-
-  if(type == 'average') {
+olkin_siotani <- function(data, n, type = c('average', 'weighted', 'simple')) {
+  type <- match.arg(type)
+  if(!is.list(data) || !length(data) || length(n)!=length(data) ||
+     any(!is.finite(n) | n <= 3)) stop("Supply matrices and one finite sample size > 3 per matrix.")
+  p <- nrow(data[[1]])
+  if(any(vapply(data,function(R) !is.matrix(R) || !is.numeric(R) ||
+      !identical(dim(R),c(p,p)) || !isTRUE(all.equal(R,t(R),check.attributes=FALSE)) ||
+      any(!is.na(R) & (!is.finite(R) | abs(R)>1)) || any(diag(R)!=1),logical(1))))
+    stop("Supply symmetric correlation matrices of equal dimensions with unit diagonals.")
+  if (type == 'average') {
     numerator <- average_OS(data)
   } else {
-    if(type == 'weighted') {
+    if (type == 'weighted') {
       numerator <- weighted_OS(data, n)
     } else {
       numerator <- simple_OS(data)
@@ -108,22 +140,20 @@ olkin_siotani <- function(data, n, type = c('average','weighted', 'simple')) {
   }
 
   mapply("/", numerator, n, SIMPLIFY = FALSE)
-
 }
 
 simple_OS <- function(data) {
-
   data_nomissing <- lapply(data, function(x) replace(x, is.na(x), 0)) # replacing NA by 0
 
   lapply(data_nomissing, OS)
-
 }
 
 
 average_OS <- function(data) {
-
   data_nomissing <- lapply(data, function(x) replace(x, is.na(x), 0)) # replacing NA by 0
-  data_average <- Reduce('+', data_nomissing) / length(data_nomissing)
+  counts <- Reduce('+',lapply(data,function(x) !is.na(x)))
+  if(any(counts==0)) stop("Every variable pair needs an observed correlation for pooled covariance construction.")
+  data_average <- Reduce('+', data_nomissing) / counts
 
   num_elements <- diag(data_average) * length(data_nomissing) # number of elements in each mean
 
@@ -136,28 +166,27 @@ average_OS <- function(data) {
 
 
 weighted_OS <- function(data, n) {
-
   data_nomissing <- lapply(data, function(x) replace(x, is.na(x), 0)) # replacing NA by 0
 
-  data_list <- lapply(data_nomissing, corpcor::sm2vec)  # vectorize
-  data_list_n <- mapply("*", data_list, n, SIMPLIFY = FALSE)  # multiply by n
+  data_list <- lapply(data_nomissing, matrix_to_lower_vector) # vectorize
+  data_list_n <- mapply("*", data_list, n, SIMPLIFY = FALSE) # multiply by n
   data_sum <- Reduce("+", data_list_n)
 
-  data_withmissing <- lapply(data, corpcor::sm2vec)  # vectorize corr matrix with NA
-  missing_loc <-  lapply(data_withmissing, is.na)     # identify elements with NA
-  missing_sampsize <- lapply(seq_along(missing_loc), function(i)
-    ifelse(missing_loc[[i]] == FALSE, n[[i]], NA)) # replace FALSE by sample size
+  data_withmissing <- lapply(data, matrix_to_lower_vector) # vectorize corr matrix with NA
+  missing_loc <- lapply(data_withmissing, is.na) # identify elements with NA
+  missing_sampsize <- lapply(seq_along(missing_loc), function(i) {
+    ifelse(missing_loc[[i]] == FALSE, n[[i]], NA)
+  }) # replace FALSE by sample size
 
-  sample_size <-  colSums(do.call(rbind, missing_sampsize), na.rm = TRUE)      # sum columns across list
+  sample_size <- colSums(do.call(rbind, missing_sampsize), na.rm = TRUE) # sum columns across list
+  if(any(sample_size==0)) stop("Every variable pair needs an observed correlation for pooled covariance construction.")
 
   data_average <- data_sum / sample_size
 
-  data_matrix <- corpcor::vec2sm(data_average, diag = FALSE, order = NULL)
+  data_matrix <- lower_vector_to_symmetric(data_average, diag = FALSE, order = NULL)
   diag(data_matrix) <- 1
 
-  numerator <- OS(data_matrix)                               # OS for one
+  numerator <- OS(data_matrix) # OS for one
 
   do.call("list", rep(list(numerator), length(data_nomissing)))
-
 }
-

@@ -24,6 +24,14 @@ This function builds a list of correlation matrices from data that are in
 flat files where a correlation matrix is coded into a single row, a
 common format for coding correlation matrices.
 }
+\details{
+Each supplied pair name is mapped to its actual matrix coordinates;
+column order does not change pair identity. Supply every distinct pair once,
+with values in \verb{[-1,1]} or NA. Variable names must not contain underscores;
+exactly one underscore separates the two variable names. Missing entries are
+retained for downstream synthesis. An ID column is optional and supplies list
+names; correlation synthesis itself requires independent, distinct study IDs.
+}
 \examples{
 becker09 <- read.csv(paste0(system.file('raw_data', package = 'mars'),
    '/Becker09.csv'))

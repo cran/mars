@@ -1,0 +1,7 @@
+comparison,stata_gamma,stata_se,stata_p_printed,stata_ci_lower_printed,stata_ci_upper_printed
+A vs B,-0.1834225,0.6881715,0.79,NA,NA
+A vs C,0.1478833,0.6675922,0.825,-1.160573,1.45634
+A vs D,-0.0692474,0.8743754,0.937,NA,NA
+B vs C,-0.592007,0.7180019,0.41,NA,NA
+B vs D,0.3256691,0.8305243,0.695,NA,NA
+C vs D,-0.9479387,0.8161917,0.245,NA,NA
